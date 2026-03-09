@@ -1,0 +1,169 @@
+import { Route, Routes } from 'react-router-dom';
+import './App.css';
+import AppLayout from './layouts/AppLayout.jsx';
+import RestaurantPortalLanding from './pages/portal/RestaurantPortalLanding.jsx';
+import LoginPage from './pages/auth/LoginPage.jsx';
+import TeamHome from './pages/team/TeamHome.jsx';
+import DailyOperationsPage from './pages/team/DailyOperationsPage.jsx';
+import ManagementHome from './pages/management/ManagementHome.jsx';
+import StaffAttendanceInsightsPage from './pages/management/StaffAttendanceInsightsPage.jsx';
+import ExecutiveHome from './pages/executive/ExecutiveHome.jsx';
+import WaiterOrdersPage from './pages/team/WaiterOrdersPage.jsx';
+import KitchenTrackerPage from './pages/kitchen/KitchenTrackerPage.jsx';
+import BaristaQueuePage from './pages/barista/BaristaQueuePage.jsx';
+import NotFound from './pages/system/NotFound.jsx';
+import ProtectedRoute from './components/auth/ProtectedRoute.jsx';
+import { USER_ROLES } from './constants/roles.js';
+
+function App() {
+  return (
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <AppLayout>
+            <RestaurantPortalLanding />
+          </AppLayout>
+        }
+      />
+      <Route
+        path="/login"
+        element={
+          <AppLayout>
+            <LoginPage />
+          </AppLayout>
+        }
+      />
+      <Route
+        path="/team"
+        element={
+          <AppLayout>
+            <ProtectedRoute
+              allowedRoles={[
+                USER_ROLES.WAITER,
+                USER_ROLES.BARISTA,
+                USER_ROLES.CHEF,
+                USER_ROLES.CLEANER,
+                USER_ROLES.KITCHEN_MANAGER,
+                USER_ROLES.INVENTORY_MANAGER,
+              ]}
+            >
+              <TeamHome />
+            </ProtectedRoute>
+          </AppLayout>
+        }
+      />
+      <Route
+        path="/team/daily-operations"
+        element={
+          <AppLayout>
+            <ProtectedRoute
+              allowedRoles={[
+                USER_ROLES.WAITER,
+                USER_ROLES.BARISTA,
+                USER_ROLES.CHEF,
+                USER_ROLES.CLEANER,
+                USER_ROLES.KITCHEN_MANAGER,
+                USER_ROLES.INVENTORY_MANAGER,
+              ]}
+            >
+              <DailyOperationsPage />
+            </ProtectedRoute>
+          </AppLayout>
+        }
+      />
+      <Route
+        path="/management"
+        element={
+          <AppLayout>
+            <ProtectedRoute
+              allowedRoles={[
+                USER_ROLES.RESTAURANT_MANAGER,
+                USER_ROLES.SUPERVISOR,
+                USER_ROLES.KITCHEN_MANAGER,
+                USER_ROLES.INVENTORY_MANAGER,
+              ]}
+            >
+              <ManagementHome />
+            </ProtectedRoute>
+          </AppLayout>
+        }
+      />
+      <Route
+        path="/management/attendance"
+        element={
+          <AppLayout>
+            <ProtectedRoute
+              allowedRoles={[
+                USER_ROLES.RESTAURANT_MANAGER,
+                USER_ROLES.SUPERVISOR,
+                USER_ROLES.KITCHEN_MANAGER,
+                USER_ROLES.INVENTORY_MANAGER,
+              ]}
+            >
+              <StaffAttendanceInsightsPage />
+            </ProtectedRoute>
+          </AppLayout>
+        }
+      />
+      <Route
+        path="/executive"
+        element={
+          <AppLayout>
+            <ProtectedRoute
+              allowedRoles={[
+                USER_ROLES.EXECUTIVE,
+                USER_ROLES.RESTAURANT_OWNER,
+              ]}
+            >
+              <ExecutiveHome />
+            </ProtectedRoute>
+          </AppLayout>
+        }
+      />
+      <Route
+        path="/waiter/orders"
+        element={
+          <AppLayout>
+            <ProtectedRoute allowedRoles={[USER_ROLES.WAITER]}>
+              <WaiterOrdersPage />
+            </ProtectedRoute>
+          </AppLayout>
+        }
+      />
+      <Route
+        path="/kitchen/tracker"
+        element={
+          <AppLayout>
+            <ProtectedRoute
+              allowedRoles={[USER_ROLES.CHEF, USER_ROLES.KITCHEN_MANAGER]}
+            >
+              <KitchenTrackerPage />
+            </ProtectedRoute>
+          </AppLayout>
+        }
+      />
+      <Route
+        path="/barista/queue"
+        element={
+          <AppLayout>
+            <ProtectedRoute allowedRoles={[USER_ROLES.BARISTA]}>
+              <BaristaQueuePage />
+            </ProtectedRoute>
+          </AppLayout>
+        }
+      />
+      <Route
+        path="*"
+        element={
+          <AppLayout>
+            <NotFound />
+          </AppLayout>
+        }
+      />
+    </Routes>
+  );
+}
+
+export default App;
+
