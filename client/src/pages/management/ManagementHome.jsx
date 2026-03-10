@@ -9,6 +9,8 @@ import {
   createTaskTemplate,
   updateTaskTemplate,
   deleteTaskTemplate,
+  fetchGeofenceSettings,
+  updateGeofenceSettings,
 } from '../../services/managementApi.js';
 import { USER_ROLES } from '../../constants/roles.js';
 import { TASK_CATEGORIES, TASK_CATEGORY_LABELS } from '../../constants/tasks.js';
@@ -100,11 +102,7 @@ function ManagementHome() {
       )}
 
       {activeTab === 'settings' && (
-        <div className="rounded-3xl border-2 border-gray-200 bg-white p-8 shadow-lg">
-          <p className="text-base text-gray-700">
-            Restaurant configuration and branch settings will appear here.
-          </p>
-        </div>
+        <SettingsTab token={token} />
       )}
     </section>
   );
@@ -136,6 +134,277 @@ function StaffTab({ staffQuery, branchesQuery, createStaffMutation }) {
         createStaffMutation={createStaffMutation}
       />
     </div>
+  );
+}
+
+function SettingsTab({ token }) {
+  const [isRequestingLocation, setIsRequestingLocation] = useState(false);
+  const [locationError, setLocationError] = useState('');
+  const [form, setForm] = useState({
+    enabled: false,
+    lat: '',
+    lng: '',
+    radiusMeters: 200,
+  });
+
+  const geofenceQuery = useQuery({
+    queryKey: ['geofenceSettings'],
+    queryFn: () => fetchGeofenceSettings(token),
+    enabled: Boolean(token),
+  });
+
+  const queryClient = useQueryClient();
+
+  const saveMutation = useMutation({
+    mutationFn: (payload) => updateGeofenceSettings(token, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['geofenceSettings'] });
+    },
+  });
+
+  // Sync form with loaded data
+  if (geofenceQuery.data && form.lat === '' && form.lng === '') {
+    const { geofence } = geofenceQuery.data;
+    if (geofence) {
+      form.enabled = Boolean(geofence.enabled);
+      form.lat = geofence.center?.lat ?? '';
+      form.lng = geofence.center?.lng ?? '';
+      form.radiusMeters = geofence.radiusMeters ?? 200;
+    }
+  }
+
+  const handleChange = (event) => {
+    const { name, value, type, checked } = event.target;
+    setForm((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+    }));
+  };
+
+  const handleUseCurrentLocation = () => {
+    setLocationError('');
+    if (!navigator.geolocation) {
+      setLocationError('Geolocation is not supported in this browser.');
+      return;
+    }
+    setIsRequestingLocation(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setIsRequestingLocation(false);
+        setForm((prev) => ({
+          ...prev,
+          lat: pos.coords.latitude.toFixed(6),
+          lng: pos.coords.longitude.toFixed(6),
+        }));
+      },
+      (err) => {
+        setIsRequestingLocation(false);
+        setLocationError(
+          err?.message ||
+            'Could not access your location. Please allow location permission and try again.',
+        );
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10_000,
+        maximumAge: 0,
+      },
+    );
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    setLocationError('');
+
+    const payload = {
+      enabled: form.enabled,
+      lat: form.lat === '' ? null : Number(form.lat),
+      lng: form.lng === '' ? null : Number(form.lng),
+      radiusMeters: Number(form.radiusMeters),
+    };
+
+    saveMutation.mutate(payload);
+  };
+
+  return (
+    <section className="rounded-3xl border-2 border-gray-200 bg-white p-5 sm:p-8 shadow-lg space-y-6">
+      <header className="space-y-1">
+        <h2 className="text-xl font-bold text-gray-900">
+          Login Location Restriction
+        </h2>
+        <p className="text-sm text-gray-600">
+          Control where staff can login from by setting a location and allowed
+          radius around your restaurant. Executive (system owner) accounts are
+          always allowed from any location.
+        </p>
+      </header>
+
+      {geofenceQuery.isLoading && (
+        <p className="text-sm text-gray-600">
+          Loading current location settings...
+        </p>
+      )}
+
+      {geofenceQuery.isError && (
+        <div className="rounded-xl border-2 border-red-200 bg-red-50 p-4">
+          <p className="text-sm font-medium text-red-800">
+            Could not load current settings. You can still save new ones below.
+          </p>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="flex items-center gap-3">
+          <label className="inline-flex items-center gap-2">
+            <input
+              type="checkbox"
+              name="enabled"
+              checked={form.enabled}
+              onChange={handleChange}
+              className="h-4 w-4 rounded border-2 border-gray-300 text-amber-500 focus:ring-amber-500"
+            />
+            <span className="text-sm font-semibold text-gray-900">
+              Enable location restriction for staff login
+            </span>
+          </label>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-[1.5fr,1fr]">
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              Restaurant Location
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-gray-700">
+                  Latitude
+                </label>
+                <input
+                  type="number"
+                  name="lat"
+                  step="0.000001"
+                  value={form.lat}
+                  onChange={handleChange}
+                  className="w-full rounded-lg border-2 border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+                  placeholder="e.g. 9.012345"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-gray-700">
+                  Longitude
+                </label>
+                <input
+                  type="number"
+                  name="lng"
+                  step="0.000001"
+                  value={form.lng}
+                  onChange={handleChange}
+                  className="w-full rounded-lg border-2 border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+                  placeholder="e.g. 38.765432"
+                />
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleUseCurrentLocation}
+              disabled={isRequestingLocation}
+              className="inline-flex items-center gap-2 rounded-lg border-2 border-amber-500 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 transition-all hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              {isRequestingLocation ? (
+                <>
+                  <svg
+                    className="h-3 w-3 animate-spin"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
+                  </svg>
+                  Getting your current location...
+                </>
+              ) : (
+                <>
+                  <svg
+                    className="h-3.5 w-3.5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 6v6l4 2m4-2a8 8 0 11-16 0 8 8 0 0116 0z"
+                    />
+                  </svg>
+                  Use my current location
+                </>
+              )}
+            </button>
+
+            {locationError && (
+              <p className="text-xs font-medium text-red-600 mt-1.5">
+                {locationError}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              Allowed Radius
+            </p>
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-gray-700">
+                Radius (meters)
+              </label>
+              <input
+                type="number"
+                name="radiusMeters"
+                min="0"
+                step="10"
+                value={form.radiusMeters}
+                onChange={handleChange}
+                className="w-full rounded-lg border-2 border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+              />
+              <p className="text-xs text-gray-500">
+                Example: 200m for inside the building, 500–1000m for the
+                surrounding area.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-3">
+              <p className="text-xs text-gray-600">
+                When enabled, staff must be inside this radius to login using
+                your restaurant code. This helps prevent people logging in
+                from home or outside the restaurant.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="pt-2">
+          <button
+            type="submit"
+            disabled={saveMutation.isPending}
+            className="inline-flex items-center justify-center rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            {saveMutation.isPending ? 'Saving changes...' : 'Save settings'}
+          </button>
+        </div>
+      </form>
+    </section>
   );
 }
 

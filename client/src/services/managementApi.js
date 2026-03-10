@@ -21,6 +21,23 @@ export async function fetchBranches(token) {
   return res.data;
 }
 
+export async function fetchGeofenceSettings(token) {
+  const res = await apiClient.get(
+    '/restaurants/me/geofence',
+    getAuthHeaders(token),
+  );
+  return res.data;
+}
+
+export async function updateGeofenceSettings(token, payload) {
+  const res = await apiClient.put(
+    '/restaurants/me/geofence',
+    payload,
+    getAuthHeaders(token),
+  );
+  return res.data;
+}
+
 export async function createStaffMember(token, payload) {
   const res = await apiClient.post(
     '/auth/create-user',

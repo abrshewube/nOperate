@@ -78,6 +78,8 @@ function App() {
           <AppLayout>
             <ProtectedRoute
               allowedRoles={[
+                USER_ROLES.RESTAURANT_OWNER,
+                USER_ROLES.EXECUTIVE,
                 USER_ROLES.RESTAURANT_MANAGER,
                 USER_ROLES.SUPERVISOR,
                 USER_ROLES.KITCHEN_MANAGER,
@@ -95,6 +97,8 @@ function App() {
           <AppLayout>
             <ProtectedRoute
               allowedRoles={[
+                USER_ROLES.RESTAURANT_OWNER,
+                USER_ROLES.EXECUTIVE,
                 USER_ROLES.RESTAURANT_MANAGER,
                 USER_ROLES.SUPERVISOR,
                 USER_ROLES.KITCHEN_MANAGER,

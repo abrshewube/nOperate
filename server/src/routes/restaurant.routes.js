@@ -1,7 +1,12 @@
 import { Router } from 'express';
 import { authenticate, requireRole } from '../middleware/auth.middleware.js';
 import { USER_ROLES } from '../models/user.model.js';
-import { listBranches, addBranch } from '../controllers/restaurant.controller.js';
+import {
+  listBranches,
+  addBranch,
+  getGeofenceSettings,
+  updateGeofenceSettings,
+} from '../controllers/restaurant.controller.js';
 
 const router = Router();
 
@@ -16,6 +21,10 @@ router.use(
 
 router.get('/me/branches', listBranches);
 router.post('/me/branches', addBranch);
+
+// Geofencing settings for the current restaurant
+router.get('/me/geofence', getGeofenceSettings);
+router.put('/me/geofence', updateGeofenceSettings);
 
 export default router;
 

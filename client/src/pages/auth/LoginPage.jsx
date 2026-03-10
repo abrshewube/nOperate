@@ -16,6 +16,8 @@ function LoginPage() {
   });
   const [formError, setFormError] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
+   const [isRequestingLocation, setIsRequestingLocation] = useState(false);
+   const [locationWarning, setLocationWarning] = useState('');
 
   const loginMutation = useMutation({
     mutationFn: async (payload) => {
@@ -68,7 +70,38 @@ function LoginPage() {
       setFormError('Please fill in all fields.');
       return;
     }
-    loginMutation.mutate(form);
+
+    setLocationWarning('');
+
+    // Try to attach current location if available (best effort)
+    if (navigator.geolocation) {
+      setIsRequestingLocation(true);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setIsRequestingLocation(false);
+          const payload = {
+            ...form,
+            latitude: pos.coords.latitude,
+            longitude: pos.coords.longitude,
+          };
+          loginMutation.mutate(payload);
+        },
+        () => {
+          setIsRequestingLocation(false);
+          setLocationWarning(
+            'Location access was denied or failed. If your restaurant requires location to login, please enable it in your browser and try again.',
+          );
+          loginMutation.mutate(form);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 8000,
+          maximumAge: 0,
+        },
+      );
+    } else {
+      loginMutation.mutate(form);
+    }
   };
 
   return (
@@ -161,12 +194,20 @@ function LoginPage() {
               </div>
             )}
 
+            {locationWarning && !formError && (
+              <div className="rounded-lg border-2 border-amber-200 bg-amber-50 px-4 py-2.5">
+                <p className="text-xs font-medium text-amber-800">
+                  {locationWarning}
+                </p>
+              </div>
+            )}
+
             <button
               type="submit"
-              disabled={loginMutation.isPending}
+              disabled={loginMutation.isPending || isRequestingLocation}
               className="w-full rounded-lg bg-amber-500 px-6 py-3.5 text-base font-bold text-white shadow-lg transition-all duration-200 hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {loginMutation.isPending ? (
+              {loginMutation.isPending || isRequestingLocation ? (
                 <span className="flex items-center justify-center gap-2">
                   <svg className="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>

@@ -15,6 +15,23 @@ function createToken(user) {
   });
 }
 
+// Haversine distance between two coordinates in meters
+function distanceInMeters(lat1, lon1, lat2, lon2) {
+  const toRad = (val) => (val * Math.PI) / 180;
+  const R = 6371000; // Earth radius in meters
+
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) *
+      Math.cos(toRad(lat2)) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
 // POST /api/auth/bootstrap-restaurant
 // One-time endpoint to create a restaurant + owner account
 export async function bootstrapRestaurant(req, res) {
@@ -80,7 +97,13 @@ export async function bootstrapRestaurant(req, res) {
 // POST /api/auth/login
 export async function login(req, res) {
   try {
-    const { restaurantCode, username, password } = req.body || {};
+    const {
+      restaurantCode,
+      username,
+      password,
+      latitude,
+      longitude,
+    } = req.body || {};
     if (!restaurantCode || !username || !password) {
       return res.status(400).json({ message: 'Missing credentials' });
     }
@@ -104,6 +127,38 @@ export async function login(req, res) {
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
       return res.status(401).json({ message: 'Invalid credentials' });
+    }
+
+    // Enforce geofencing for non-system roles if enabled and configured
+    const isSystemOwner = user.role === USER_ROLES.EXECUTIVE;
+    const hasGeofence =
+      restaurant.geofenceEnabled &&
+      restaurant.geofenceCenter &&
+      typeof restaurant.geofenceCenter.lat === 'number' &&
+      typeof restaurant.geofenceCenter.lng === 'number' &&
+      restaurant.geofenceRadiusMeters > 0;
+
+    if (!isSystemOwner && hasGeofence) {
+      if (latitude == null || longitude == null) {
+        return res.status(403).json({
+          message:
+            'Location required to login for this restaurant. Please allow location access and try again.',
+        });
+      }
+
+      const dist = distanceInMeters(
+        Number(latitude),
+        Number(longitude),
+        restaurant.geofenceCenter.lat,
+        restaurant.geofenceCenter.lng,
+      );
+
+      if (Number.isNaN(dist) || dist > restaurant.geofenceRadiusMeters) {
+        return res.status(403).json({
+          message:
+            'You are outside the allowed radius for this restaurant. Please move closer to the restaurant and try again.',
+        });
+      }
     }
 
     user.lastLoginAt = new Date();

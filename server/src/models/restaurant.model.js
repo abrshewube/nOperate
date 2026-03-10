@@ -15,6 +15,14 @@ const restaurantSchema = new mongoose.Schema(
       enum: ['RESTAURANT'],
       default: 'RESTAURANT',
     },
+    // Optional geofencing configuration for login
+    geofenceEnabled: { type: Boolean, default: false },
+    geofenceCenter: {
+      lat: { type: Number },
+      lng: { type: Number },
+    },
+    // Radius in meters within which non-system users can login
+    geofenceRadiusMeters: { type: Number, default: 0 },
     branches: [
       {
         name: { type: String, required: true },
