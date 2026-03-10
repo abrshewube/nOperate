@@ -1,13 +1,16 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
 
 function AppLayout({ children }) {
   const navigate = useNavigate();
   const { isAuthenticated, user, logout } = useAuth();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
     navigate('/', { replace: true });
+    setMobileMenuOpen(false);
   };
 
   const primaryPath = (() => {
@@ -27,60 +30,121 @@ function AppLayout({ children }) {
   })();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-stone-950 via-stone-900 to-zinc-900 text-zinc-100">
-      <header className="border-b border-stone-800 bg-stone-950/60 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <Link to={primaryPath} className="flex items-center gap-2">
-            <span className="rounded-lg bg-amber-600/10 p-2 text-amber-400">
-              🍽️
-            </span>
-            <div className="leading-tight">
-              <p className="text-sm font-semibold tracking-wide text-amber-400">
-                nOperate
-              </p>
-              <p className="text-xs text-zinc-400">
-                Restaurant Operational Portal
-              </p>
-            </div>
-          </Link>
-
-          <nav className="flex items-center gap-3 text-xs md:text-sm">
-            <Link
-              to="/"
-              className="hidden text-zinc-300 hover:text-amber-300 md:inline"
-            >
-              Portal
+    <div className="min-h-screen bg-white text-gray-900">
+      <header className="border-b border-gray-200 bg-white shadow-sm">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <Link to={primaryPath} className="group flex items-center gap-2 sm:gap-3 transition-opacity hover:opacity-80">
+              <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-amber-500/10">
+                <span className="text-lg sm:text-xl">🍽️</span>
+              </div>
+              <div className="leading-tight">
+                <p className="text-sm sm:text-base font-bold tracking-tight text-amber-600">
+                  nOperate
+                </p>
+                <p className="hidden sm:block text-xs text-gray-600">
+                  Restaurant Operational Portal
+                </p>
+              </div>
             </Link>
 
-            {isAuthenticated ? (
-              <>
-                <Link
-                  to={primaryPath}
-                  className="rounded-full border border-amber-500/40 px-3 py-1 text-amber-300 hover:bg-amber-500/10"
-                >
-                  {user?.role?.replace('_', ' ')}
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="rounded-full border border-stone-700 px-3 py-1 text-zinc-300 hover:bg-stone-800/80"
-                >
-                  Logout
-                </button>
-              </>
-            ) : (
+            {/* Desktop Navigation */}
+            <nav className="hidden md:flex items-center gap-3 text-sm">
               <Link
-                to="/login"
-                className="rounded-full border border-amber-500/40 px-3 py-1 text-amber-300 hover:bg-amber-500/10"
+                to="/"
+                className="rounded-lg px-3 py-1.5 text-gray-700 transition-colors hover:bg-gray-100 hover:text-amber-600"
               >
-                Login
+                Portal
               </Link>
-            )}
-          </nav>
+
+              {isAuthenticated ? (
+                <>
+                  <Link
+                    to={primaryPath}
+                    className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-amber-700 transition-all duration-200 hover:bg-amber-500/20 hover:border-amber-500/50"
+                  >
+                    <span className="hidden sm:inline">{user?.role?.replace('_', ' ')}</span>
+                    <span className="sm:hidden">Dashboard</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="rounded-xl border border-gray-300 bg-gray-50 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-gray-100"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <Link
+                  to="/login"
+                  className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-amber-700 transition-all duration-200 hover:bg-amber-500/20 hover:border-amber-500/50"
+                >
+                  Login
+                </Link>
+              )}
+            </nav>
+
+            {/* Mobile menu button */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden rounded-lg p-2 text-gray-700 hover:bg-gray-100 transition-colors"
+              aria-label="Toggle menu"
+            >
+              {mobileMenuOpen ? (
+                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              ) : (
+                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              )}
+            </button>
+          </div>
+
+          {/* Mobile Navigation */}
+          {mobileMenuOpen && (
+            <div className="md:hidden border-t border-gray-200 py-4 space-y-3">
+              <Link
+                to="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block rounded-lg px-3 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100 hover:text-amber-600"
+              >
+                Portal
+              </Link>
+              {isAuthenticated ? (
+                <>
+                  <Link
+                    to={primaryPath}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm font-medium text-amber-700 transition-all duration-200 hover:bg-amber-500/20"
+                  >
+                    {user?.role?.replace('_', ' ')}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="w-full text-left rounded-xl border border-gray-300 bg-gray-50 px-3 py-2 text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-gray-100"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <Link
+                  to="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm font-medium text-amber-700 transition-all duration-200 hover:bg-amber-500/20"
+                >
+                  Login
+                </Link>
+              )}
+            </div>
+          )}
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-10">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12">{children}</main>
     </div>
   );
 }

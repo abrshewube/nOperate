@@ -39,25 +39,30 @@ function ManagementHome() {
   });
 
   return (
-    <section className="space-y-6">
-      <header>
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-amber-400">
-          Management View
-        </p>
-        <h1 className="text-2xl font-semibold text-zinc-50">
-          {restaurant?.name} — Management
+    <section className="space-y-4 sm:space-y-6 lg:space-y-8">
+      <header className="space-y-2">
+        <div className="flex items-center gap-2">
+          <div className="h-1.5 w-10 rounded-full bg-amber-500"></div>
+          <p className="text-xs font-bold uppercase tracking-wider text-gray-600">
+            Management View
+          </p>
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
+          {restaurant?.name}
         </h1>
-        <p className="text-xs text-zinc-400">
-          Signed in as {user?.fullName} ({user?.role})
+        <p className="text-sm sm:text-base text-gray-700">
+          Signed in as <span className="font-semibold text-gray-900">{user?.fullName}</span> •{' '}
+          <span className="text-gray-600">{user?.role?.replace('_', ' ')}</span>
         </p>
       </header>
 
-      <nav className="inline-flex rounded-full border border-stone-700 bg-stone-900/80 p-1 text-xs font-medium text-zinc-300">
+      <nav className="flex flex-wrap gap-1 rounded-2xl bg-gray-100 p-1.5 border border-gray-200 shadow-sm">
         <TabButton id="overview" activeTab={activeTab} onChange={setActiveTab}>
           Overview
         </TabButton>
         <TabButton id="daily-operations" activeTab={activeTab} onChange={setActiveTab}>
-          Daily Operations
+          <span className="hidden sm:inline">Daily Operations</span>
+          <span className="sm:hidden">Operations</span>
         </TabButton>
         <TabButton id="staff" activeTab={activeTab} onChange={setActiveTab}>
           Staff
@@ -70,11 +75,11 @@ function ManagementHome() {
       {activeTab === 'overview' && (
         <div className="space-y-4">
           <ManagementOverviewCards />
-          <p className="text-[11px] text-zinc-400">
+          <p className="text-sm text-gray-600">
             Need deeper insights?{' '}
             <a
               href="/management/attendance"
-              className="font-medium text-amber-300 hover:text-amber-200"
+              className="font-semibold text-amber-600 hover:text-amber-700 transition-colors"
             >
               View staff attendance analytics →
             </a>
@@ -95,9 +100,11 @@ function ManagementHome() {
       )}
 
       {activeTab === 'settings' && (
-        <p className="text-sm text-zinc-300">
-          Restaurant configuration and branch settings will appear here.
-        </p>
+        <div className="rounded-3xl border-2 border-gray-200 bg-white p-8 shadow-lg">
+          <p className="text-base text-gray-700">
+            Restaurant configuration and branch settings will appear here.
+          </p>
+        </div>
       )}
     </section>
   );
@@ -109,10 +116,10 @@ function TabButton({ id, activeTab, onChange, children }) {
     <button
       type="button"
       onClick={() => onChange(id)}
-      className={`rounded-full px-4 py-1.5 transition ${
+      className={`relative rounded-xl px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all duration-200 flex-1 sm:flex-initial ${
         isActive
-          ? 'bg-amber-500 text-stone-950'
-          : 'text-zinc-400 hover:text-zinc-100'
+          ? 'bg-white text-amber-600 shadow-md'
+          : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
       }`}
     >
       {children}
@@ -122,9 +129,9 @@ function TabButton({ id, activeTab, onChange, children }) {
 
 function StaffTab({ staffQuery, branchesQuery, createStaffMutation }) {
   return (
-    <div className="grid gap-6 md:grid-cols-[2fr,1.2fr]">
-      <StaffList staffQuery={staffQuery} />
-      <CreateStaffCard
+    <div>
+      <StaffList 
+        staffQuery={staffQuery} 
         branchesQuery={branchesQuery}
         createStaffMutation={createStaffMutation}
       />
@@ -132,19 +139,23 @@ function StaffTab({ staffQuery, branchesQuery, createStaffMutation }) {
   );
 }
 
-function StaffList({ staffQuery }) {
+function StaffList({ staffQuery, branchesQuery, createStaffMutation }) {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   if (staffQuery.isLoading) {
     return (
-      <div className="rounded-2xl border border-stone-800 bg-stone-950/60 p-4 text-sm text-zinc-300">
-        Loading staff...
+      <div className="rounded-3xl border-2 border-gray-200 bg-white p-4 sm:p-8 shadow-lg">
+        <div className="flex items-center justify-center py-6 sm:py-8">
+          <p className="text-sm text-gray-600">Loading staff...</p>
+        </div>
       </div>
     );
   }
 
   if (staffQuery.isError) {
     return (
-      <div className="rounded-2xl border border-rose-700/60 bg-rose-950/40 p-4 text-sm text-rose-100">
-        Could not load staff. Please try again.
+      <div className="rounded-3xl border-2 border-red-200 bg-red-50 p-4 sm:p-6">
+        <p className="text-sm font-medium text-red-800">Could not load staff. Please try again.</p>
       </div>
     );
   }
@@ -152,60 +163,92 @@ function StaffList({ staffQuery }) {
   const staff = staffQuery.data || [];
 
   return (
-    <section className="rounded-2xl border border-stone-800 bg-stone-950/60 p-4">
-      <header className="mb-3 flex items-center justify-between gap-2">
-        <div>
-          <h2 className="text-sm font-semibold text-zinc-50">
-            Staff Directory
-          </h2>
-          <p className="text-[11px] text-zinc-400">
-            Active staff members for this restaurant.
-          </p>
-        </div>
-        <span className="rounded-full bg-stone-900 px-3 py-1 text-[11px] text-zinc-300">
-          {staff.length} staff
-        </span>
-      </header>
-
-      <div className="divide-y divide-stone-800 text-xs">
-        {staff.map((member) => (
-          <div
-            key={member._id || member.id}
-            className="flex items-center justify-between gap-3 py-2"
-          >
+    <>
+      <section className="rounded-3xl border-2 border-gray-200 bg-white p-4 sm:p-6 lg:p-8 shadow-lg">
+        <div className="relative">
+          <header className="mb-4 sm:mb-6 flex items-center justify-between gap-2">
             <div>
-              <p className="font-medium text-zinc-100">{member.fullName}</p>
-              <p className="text-[11px] text-zinc-400">
-                {member.role} • {member.username}
+              <h2 className="text-xl font-bold text-gray-900">
+                Staff Directory
+              </h2>
+              <p className="mt-1 text-sm text-gray-600">
+                Active staff members for this restaurant
               </p>
             </div>
-            <div className="text-right text-[11px] text-zinc-400">
-              <p>{member.branchName || 'Main branch'}</p>
-              <p
-                className={`mt-0.5 inline-flex rounded-full px-2 py-0.5 ${
-                  member.isActive
-                    ? 'bg-emerald-500/10 text-emerald-300'
-                    : 'bg-zinc-700/40 text-zinc-200'
-                }`}
+            <div className="flex items-center gap-3">
+              <span className="rounded-full bg-amber-100 px-4 py-1.5 text-xs font-bold text-amber-700 border border-amber-200">
+                {staff.length}
+              </span>
+              <button
+                onClick={() => setIsModalOpen(true)}
+                className="rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-white shadow-md transition-all duration-200 hover:bg-amber-600 hover:shadow-lg flex items-center gap-2"
               >
-                {member.isActive ? 'Active' : 'Inactive'}
-              </p>
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                Add Member
+              </button>
             </div>
-          </div>
-        ))}
+          </header>
 
-        {staff.length === 0 && (
-          <p className="py-6 text-center text-xs text-zinc-400">
-            No staff members yet. Use the form on the right to create the first
-            account.
-          </p>
-        )}
+        <div className="space-y-3">
+          {staff.map((member) => (
+            <div
+              key={member._id || member.id}
+              className="group/item rounded-xl border-2 border-gray-200 bg-gray-50 p-5 transition-all duration-200 hover:border-amber-300 hover:bg-amber-50/30 hover:shadow-md"
+            >
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold text-base text-gray-900">{member.fullName}</p>
+                  <p className="mt-1.5 text-sm text-gray-600">
+                    {member.role} • {member.username}
+                  </p>
+                </div>
+                <div className="text-right flex-shrink-0">
+                  <p className="text-xs text-gray-500 mb-2 font-medium">{member.branchName || 'Main branch'}</p>
+                  <span
+                    className={`inline-flex rounded-full px-3 py-1.5 text-xs font-bold ${
+                      member.isActive
+                        ? 'bg-green-100 text-green-700 border border-green-200'
+                        : 'bg-gray-200 text-gray-700 border border-gray-300'
+                    }`}
+                  >
+                    {member.isActive ? 'Active' : 'Inactive'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {staff.length === 0 && (
+            <div className="rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-12 text-center">
+              <p className="text-sm text-gray-500 mb-4">
+                No staff members yet. Click the button above to create the first account.
+              </p>
+              <button
+                onClick={() => setIsModalOpen(true)}
+                className="rounded-xl bg-amber-500 px-6 py-3 text-sm font-bold text-white shadow-md transition-all duration-200 hover:bg-amber-600 hover:shadow-lg"
+              >
+                Add First Member
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </section>
+
+    {isModalOpen && (
+      <CreateStaffModal
+        branchesQuery={branchesQuery}
+        createStaffMutation={createStaffMutation}
+        onClose={() => setIsModalOpen(false)}
+      />
+    )}
+    </>
   );
 }
 
-function CreateStaffCard({ branchesQuery, createStaffMutation }) {
+function CreateStaffModal({ branchesQuery, createStaffMutation, onClose }) {
   const [form, setForm] = useState({
     fullName: '',
     username: '',
@@ -247,6 +290,7 @@ function CreateStaffCard({ branchesQuery, createStaffMutation }) {
           role: USER_ROLES.WAITER,
           branchName: '',
         });
+        onClose();
       },
       onError: (mutationError) => {
         const message =
@@ -258,109 +302,163 @@ function CreateStaffCard({ branchesQuery, createStaffMutation }) {
   };
 
   return (
-    <section className="rounded-2xl border border-stone-800 bg-stone-950/60 p-4">
-      <h2 className="mb-2 text-sm font-semibold text-zinc-50">
-        Create Staff Member
-      </h2>
-      <p className="mb-4 text-[11px] text-zinc-400">
-        Higher roles create accounts for team members. Share the username and
-        password securely with your staff.
-      </p>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm">
+      <div className="relative w-full max-w-full sm:max-w-lg md:max-w-xl rounded-3xl border-2 border-gray-200 bg-white shadow-2xl">
+        <div className="p-5 sm:p-8">
+          <div className="mb-6 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100">
+                <svg className="h-6 w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900">
+                  Create Staff Member
+                </h2>
+                <p className="mt-1 text-sm text-gray-600">
+                  Share the username and password securely with your staff
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={onClose}
+              className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+            >
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
 
-      <form className="space-y-3 text-xs" onSubmit={handleSubmit}>
-        <div className="space-y-1.5">
-          <label className="block text-zinc-300">Full Name</label>
-          <input
-            name="fullName"
-            type="text"
-            className="w-full rounded-xl border border-stone-700 bg-stone-900/80 px-3 py-1.5 text-[11px] text-zinc-100 outline-none ring-amber-500/0 transition focus:ring-2 focus:ring-amber-500/70"
-            value={form.fullName}
-            onChange={handleChange}
-          />
+          <form className="space-y-5" onSubmit={handleSubmit}>
+            <div className="space-y-2.5">
+              <label className="block text-left text-sm font-bold text-gray-900 uppercase tracking-wide">
+                Full Name
+              </label>
+              <input
+                name="fullName"
+                type="text"
+                className="w-full rounded-xl border-2 border-gray-300 bg-white px-5 py-4 text-base font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 shadow-sm"
+                value={form.fullName}
+                onChange={handleChange}
+                placeholder="John Doe"
+              />
+            </div>
+
+            <div className="space-y-2.5">
+              <label className="block text-left text-sm font-bold text-gray-900 uppercase tracking-wide">
+                Username
+              </label>
+              <input
+                name="username"
+                type="text"
+                className="w-full rounded-xl border-2 border-gray-300 bg-white px-5 py-4 text-base font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 shadow-sm"
+                value={form.username}
+                onChange={handleChange}
+                placeholder="johndoe"
+              />
+            </div>
+
+            <div className="space-y-2.5">
+              <label className="block text-left text-sm font-bold text-gray-900 uppercase tracking-wide">
+                Password
+              </label>
+              <input
+                name="password"
+                type="password"
+                className="w-full rounded-xl border-2 border-gray-300 bg-white px-5 py-4 text-base font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 shadow-sm"
+                value={form.password}
+                onChange={handleChange}
+                placeholder="••••••••"
+              />
+            </div>
+
+            <div className="space-y-2.5">
+              <label className="block text-left text-sm font-bold text-gray-900 uppercase tracking-wide">
+                Role
+              </label>
+              <select
+                name="role"
+                className="w-full rounded-xl border-2 border-gray-300 bg-white px-5 py-4 text-base font-medium text-gray-900 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 shadow-sm"
+                value={form.role}
+                onChange={handleChange}
+              >
+                <option value={USER_ROLES.WAITER}>Waiter / Waitress</option>
+                <option value={USER_ROLES.BARISTA}>Barista</option>
+                <option value={USER_ROLES.CHEF}>Chef / Kitchen Staff</option>
+                <option value={USER_ROLES.CLEANER}>Cleaner / Janitor</option>
+                <option value={USER_ROLES.KITCHEN_MANAGER}>Kitchen Manager</option>
+                <option value={USER_ROLES.INVENTORY_MANAGER}>
+                  Inventory Manager
+                </option>
+                <option value={USER_ROLES.SUPERVISOR}>Supervisor</option>
+                <option value={USER_ROLES.RESTAURANT_MANAGER}>
+                  Restaurant Manager
+                </option>
+              </select>
+            </div>
+
+            <div className="space-y-2.5">
+              <label className="block text-left text-sm font-bold text-gray-900 uppercase tracking-wide">
+                Branch (optional)
+              </label>
+              <select
+                name="branchName"
+                className="w-full rounded-xl border-2 border-gray-300 bg-white px-5 py-4 text-base font-medium text-gray-900 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 shadow-sm"
+                value={form.branchName}
+                onChange={handleChange}
+              >
+                <option value="">Main branch</option>
+                {branches.map((branch) => (
+                  <option key={branch._id || branch.id} value={branch.name}>
+                    {branch.name}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-gray-500">
+                Branch list comes from your restaurant branches configuration
+              </p>
+            </div>
+
+            {error && (
+              <div className="rounded-xl border-2 border-red-300 bg-red-50 px-5 py-4">
+                <p className="text-sm font-semibold text-red-800" role="alert">
+                  {error}
+                </p>
+              </div>
+            )}
+
+            <div className="flex gap-3 pt-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex-1 rounded-xl border-2 border-gray-300 bg-white px-6 py-4 text-base font-bold text-gray-700 transition-all duration-200 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={createStaffMutation.isPending}
+                className="flex-1 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-6 py-4 text-base font-bold text-white shadow-lg transition-all duration-200 hover:from-amber-600 hover:to-amber-700 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {createStaffMutation.isPending ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <svg className="h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Creating...
+                  </span>
+                ) : (
+                  'Create Account'
+                )}
+              </button>
+            </div>
+          </form>
         </div>
-
-        <div className="space-y-1.5">
-          <label className="block text-zinc-300">Username</label>
-          <input
-            name="username"
-            type="text"
-            className="w-full rounded-xl border border-stone-700 bg-stone-900/80 px-3 py-1.5 text-[11px] text-zinc-100 outline-none ring-amber-500/0 transition focus:ring-2 focus:ring-amber-500/70"
-            value={form.username}
-            onChange={handleChange}
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="block text-zinc-300">Password</label>
-          <input
-            name="password"
-            type="password"
-            className="w-full rounded-xl border border-stone-700 bg-stone-900/80 px-3 py-1.5 text-[11px] text-zinc-100 outline-none ring-amber-500/0 transition focus:ring-2 focus:ring-amber-500/70"
-            value={form.password}
-            onChange={handleChange}
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="block text-zinc-300">Role</label>
-          <select
-            name="role"
-            className="w-full rounded-xl border border-stone-700 bg-stone-900/80 px-3 py-1.5 text-[11px] text-zinc-100 outline-none ring-amber-500/0 transition focus:ring-2 focus:ring-amber-500/70"
-            value={form.role}
-            onChange={handleChange}
-          >
-            <option value={USER_ROLES.WAITER}>Waiter / Waitress</option>
-            <option value={USER_ROLES.BARISTA}>Barista</option>
-            <option value={USER_ROLES.CHEF}>Chef / Kitchen Staff</option>
-            <option value={USER_ROLES.CLEANER}>Cleaner / Janitor</option>
-            <option value={USER_ROLES.KITCHEN_MANAGER}>Kitchen Manager</option>
-            <option value={USER_ROLES.INVENTORY_MANAGER}>
-              Inventory Manager
-            </option>
-            <option value={USER_ROLES.SUPERVISOR}>Supervisor</option>
-            <option value={USER_ROLES.RESTAURANT_MANAGER}>
-              Restaurant Manager
-            </option>
-          </select>
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="block text-zinc-300">
-            Branch (optional, for chains)
-          </label>
-          <select
-            name="branchName"
-            className="w-full rounded-xl border border-stone-700 bg-stone-900/80 px-3 py-1.5 text-[11px] text-zinc-100 outline-none ring-amber-500/0 transition focus:ring-2 focus:ring-amber-500/70"
-            value={form.branchName}
-            onChange={handleChange}
-          >
-            <option value="">Main branch</option>
-            {branches.map((branch) => (
-              <option key={branch._id || branch.id} value={branch.name}>
-                {branch.name}
-              </option>
-            ))}
-          </select>
-          <p className="text-[10px] text-zinc-500">
-            Branch list comes from your restaurant branches configuration.
-          </p>
-        </div>
-
-        {error && (
-          <p className="text-[11px] text-rose-400" role="alert">
-            {error}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={createStaffMutation.isPending}
-          className="mt-1 w-full rounded-xl bg-amber-500 px-3 py-1.5 text-[11px] font-semibold text-stone-950 shadow-lg shadow-amber-500/30 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          {createStaffMutation.isPending ? 'Creating...' : 'Create account'}
-        </button>
-      </form>
-    </section>
+      </div>
+    </div>
   );
 }
 
@@ -401,54 +499,63 @@ function DailyOperationsTab({ token }) {
   });
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-2xl border border-stone-800 bg-stone-950/60 p-4">
-        <h2 className="mb-3 text-sm font-semibold text-zinc-50">
-          Daily Operations Task Templates
-        </h2>
-        <p className="mb-4 text-[11px] text-zinc-400">
-          Create persistent task templates for daily operations. These tasks will
-          automatically appear for staff members each day until you edit or delete
-          them.
-        </p>
-
-        <div className="mb-4 flex flex-wrap gap-2">
-          <div className="space-y-1.5">
-            <label className="block text-[11px] text-zinc-300">Category</label>
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="rounded-xl border border-stone-700 bg-stone-900/80 px-3 py-1.5 text-[11px] text-zinc-100 outline-none ring-amber-500/0 transition focus:ring-2 focus:ring-amber-500/70"
-            >
-              {Object.entries(TASK_CATEGORY_LABELS).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
+    <div className="space-y-6">
+      <div className="rounded-3xl border-2 border-gray-200 bg-white p-8 shadow-lg">
+        <div className="relative">
+          <div className="mb-6 flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100">
+              <svg className="h-6 w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-gray-900">
+                Daily Operations Templates
+              </h2>
+              <p className="mt-1 text-sm text-gray-600">
+                Create persistent task templates that automatically generate daily tasks
+              </p>
+            </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="block text-[11px] text-zinc-300">Role (optional)</label>
-            <select
-              value={selectedRole}
-              onChange={(e) => setSelectedRole(e.target.value)}
-              className="rounded-xl border border-stone-700 bg-stone-900/80 px-3 py-1.5 text-[11px] text-zinc-100 outline-none ring-amber-500/0 transition focus:ring-2 focus:ring-amber-500/70"
-            >
-              <option value="">All roles</option>
-              <option value={USER_ROLES.WAITER}>Waiter</option>
-              <option value={USER_ROLES.BARISTA}>Barista</option>
-              <option value={USER_ROLES.CHEF}>Chef</option>
-              <option value={USER_ROLES.CLEANER}>Cleaner</option>
-              <option value={USER_ROLES.KITCHEN_MANAGER}>Kitchen Manager</option>
-            </select>
+          <div className="mb-6 flex flex-wrap gap-3">
+            <div className="flex-1 min-w-[160px] space-y-2">
+              <label className="block text-sm font-semibold text-gray-900">Category</label>
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="w-full rounded-lg border-2 border-gray-300 bg-white px-4 py-3 text-base font-medium text-gray-900 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+              >
+                {Object.entries(TASK_CATEGORY_LABELS).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex-1 min-w-[160px] space-y-2">
+              <label className="block text-sm font-semibold text-gray-900">Role Filter</label>
+              <select
+                value={selectedRole}
+                onChange={(e) => setSelectedRole(e.target.value)}
+                className="w-full rounded-lg border-2 border-gray-300 bg-white px-4 py-3 text-base font-medium text-gray-900 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+              >
+                <option value="">All roles</option>
+                <option value={USER_ROLES.WAITER}>Waiter</option>
+                <option value={USER_ROLES.BARISTA}>Barista</option>
+                <option value={USER_ROLES.CHEF}>Chef</option>
+                <option value={USER_ROLES.CLEANER}>Cleaner</option>
+                <option value={USER_ROLES.KITCHEN_MANAGER}>Kitchen Manager</option>
+              </select>
+            </div>
           </div>
+
+          <CreateTemplateForm
+            category={selectedCategory}
+            createMutation={createMutation}
+          />
         </div>
-
-        <CreateTemplateForm
-          category={selectedCategory}
-          createMutation={createMutation}
-        />
       </div>
 
       <TemplatesList
@@ -503,39 +610,40 @@ function CreateTemplateForm({ category, createMutation }) {
   };
 
   return (
-    <form className="space-y-3 border-t border-stone-800 pt-4 text-xs" onSubmit={handleSubmit}>
-      <div className="space-y-1.5">
-        <label className="block text-zinc-300">Task Title *</label>
-        <input
-          name="title"
-          type="text"
-          className="w-full rounded-xl border border-stone-700 bg-stone-900/80 px-3 py-1.5 text-[11px] text-zinc-100 outline-none ring-amber-500/0 transition focus:ring-2 focus:ring-amber-500/70"
-          value={form.title}
-          onChange={handleChange}
-          placeholder="e.g., Check all tables are clean"
-        />
-      </div>
+    <div className="flex justify-center">
+      <form className="w-full max-w-full sm:max-w-lg md:max-w-xl space-y-5 border-t-2 border-gray-200 pt-6" onSubmit={handleSubmit}>
+        <div className="space-y-2.5">
+          <label className="block text-left text-sm font-bold text-gray-900 uppercase tracking-wide">Task Title *</label>
+          <input
+            name="title"
+            type="text"
+            className="w-full rounded-xl border-2 border-gray-300 bg-white px-5 py-4 text-base font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 shadow-sm"
+            value={form.title}
+            onChange={handleChange}
+            placeholder="e.g., Check all tables are clean"
+          />
+        </div>
 
-      <div className="space-y-1.5">
-        <label className="block text-zinc-300">Description (optional)</label>
-        <textarea
-          name="description"
-          rows="2"
-          className="w-full rounded-xl border border-stone-700 bg-stone-900/80 px-3 py-1.5 text-[11px] text-zinc-100 outline-none ring-amber-500/0 transition focus:ring-2 focus:ring-amber-500/70"
-          value={form.description}
-          onChange={handleChange}
-          placeholder="Additional details or instructions"
-        />
-      </div>
+        <div className="space-y-2.5">
+          <label className="block text-left text-sm font-bold text-gray-900 uppercase tracking-wide">Description (optional)</label>
+          <textarea
+            name="description"
+            rows="3"
+            className="w-full rounded-xl border-2 border-gray-300 bg-white px-5 py-4 text-base font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 resize-none shadow-sm"
+            value={form.description}
+            onChange={handleChange}
+            placeholder="Additional details or instructions"
+          />
+        </div>
 
-      <div className="space-y-1.5">
-        <label className="block text-zinc-300">Assign to Role *</label>
-        <select
-          name="assignedToRole"
-          className="w-full rounded-xl border border-stone-700 bg-stone-900/80 px-3 py-1.5 text-[11px] text-zinc-100 outline-none ring-amber-500/0 transition focus:ring-2 focus:ring-amber-500/70"
-          value={form.assignedToRole}
-          onChange={handleChange}
-        >
+        <div className="space-y-2.5">
+          <label className="block text-left text-sm font-bold text-gray-900 uppercase tracking-wide">Assign to Role *</label>
+          <select
+            name="assignedToRole"
+            className="w-full rounded-xl border-2 border-gray-300 bg-white px-5 py-4 text-base font-medium text-gray-900 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 shadow-sm"
+            value={form.assignedToRole}
+            onChange={handleChange}
+          >
           <option value={USER_ROLES.WAITER}>Waiter / Waitress</option>
           <option value={USER_ROLES.BARISTA}>Barista</option>
           <option value={USER_ROLES.CHEF}>Chef / Kitchen Staff</option>
@@ -544,36 +652,51 @@ function CreateTemplateForm({ category, createMutation }) {
         </select>
       </div>
 
-      {error && (
-        <p className="text-[11px] text-rose-400" role="alert">
-          {error}
-        </p>
-      )}
+        {error && (
+          <div className="rounded-xl border-2 border-red-300 bg-red-50 px-5 py-4">
+            <p className="text-sm font-semibold text-red-800" role="alert">
+              {error}
+            </p>
+          </div>
+        )}
 
-      <button
-        type="submit"
-        disabled={createMutation.isPending}
-        className="w-full rounded-xl bg-amber-500 px-3 py-1.5 text-[11px] font-semibold text-stone-950 shadow-lg shadow-amber-500/30 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-70"
-      >
-        {createMutation.isPending ? 'Creating...' : 'Create Template'}
-      </button>
-    </form>
+        <button
+          type="submit"
+          disabled={createMutation.isPending}
+          className="w-full rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-8 py-5 text-base font-bold text-white shadow-lg transition-all duration-200 hover:from-amber-600 hover:to-amber-700 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-70"
+        >
+        {createMutation.isPending ? (
+          <span className="flex items-center justify-center gap-2">
+            <svg className="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Creating...
+          </span>
+        ) : (
+          'Create Template'
+        )}
+        </button>
+      </form>
+    </div>
   );
 }
 
 function TemplatesList({ templatesQuery, updateMutation, deleteMutation }) {
   if (templatesQuery.isLoading) {
     return (
-      <div className="rounded-2xl border border-stone-800 bg-stone-950/60 p-4 text-sm text-zinc-300">
-        Loading templates...
+      <div className="rounded-3xl border-2 border-gray-200 bg-white p-8 shadow-lg">
+        <div className="flex items-center justify-center py-8">
+          <p className="text-sm text-gray-600">Loading templates...</p>
+        </div>
       </div>
     );
   }
 
   if (templatesQuery.isError) {
     return (
-      <div className="rounded-2xl border border-rose-700/60 bg-rose-950/40 p-4 text-sm text-rose-100">
-        Could not load templates. Please try again.
+      <div className="rounded-3xl border-2 border-red-200 bg-red-50 p-6">
+        <p className="text-sm font-medium text-red-800">Could not load templates. Please try again.</p>
       </div>
     );
   }
@@ -582,26 +705,33 @@ function TemplatesList({ templatesQuery, updateMutation, deleteMutation }) {
 
   if (templates.length === 0) {
     return (
-      <div className="rounded-2xl border border-stone-800 bg-stone-950/60 p-4 text-center text-sm text-zinc-400">
-        No templates found. Create your first template above.
+      <div className="rounded-3xl border-2 border-dashed border-gray-300 bg-gray-50 p-12 text-center shadow-lg">
+        <p className="text-sm text-gray-500">No templates found. Create your first template above.</p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-2xl border border-stone-800 bg-stone-950/60 p-4">
-      <h3 className="mb-3 text-sm font-semibold text-zinc-50">
-        Active Templates ({templates.length})
-      </h3>
-      <div className="space-y-2 text-xs">
-        {templates.map((template) => (
-          <TemplateItem
-            key={template._id || template.id}
-            template={template}
-            updateMutation={updateMutation}
-            deleteMutation={deleteMutation}
-          />
-        ))}
+    <div className="rounded-3xl border-2 border-gray-200 bg-white p-8 shadow-lg">
+      <div className="relative">
+        <div className="mb-6 flex items-center justify-between">
+          <h3 className="text-xl font-bold text-gray-900">
+            Active Templates
+          </h3>
+          <span className="rounded-full bg-amber-100 px-4 py-1.5 text-xs font-bold text-amber-700 border border-amber-200">
+            {templates.length}
+          </span>
+        </div>
+        <div className="space-y-3">
+          {templates.map((template) => (
+            <TemplateItem
+              key={template._id || template.id}
+              template={template}
+              updateMutation={updateMutation}
+              deleteMutation={deleteMutation}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -643,24 +773,26 @@ function TemplateItem({ template, updateMutation, deleteMutation }) {
 
   if (isEditing) {
     return (
-      <div className="rounded-xl border border-amber-500/40 bg-stone-900/80 p-3 space-y-2">
+      <div className="rounded-xl border-2 border-gray-200 bg-white p-6 space-y-4 shadow-lg">
         <input
           name="title"
           type="text"
-          className="w-full rounded-lg border border-stone-700 bg-stone-950 px-2 py-1 text-[11px] text-zinc-100 outline-none"
+          className="w-full rounded-xl border-2 border-gray-300 bg-white px-5 py-4 text-base font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 shadow-sm"
           value={form.title}
           onChange={handleChange}
+          placeholder="Task title"
         />
         <textarea
           name="description"
           rows="2"
-          className="w-full rounded-lg border border-stone-700 bg-stone-950 px-2 py-1 text-[11px] text-zinc-100 outline-none"
+          className="w-full rounded-xl border-2 border-gray-300 bg-white px-5 py-4 text-base font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 resize-none shadow-sm"
           value={form.description}
           onChange={handleChange}
+          placeholder="Description"
         />
         <select
           name="assignedToRole"
-          className="w-full rounded-lg border border-stone-700 bg-stone-950 px-2 py-1 text-[11px] text-zinc-100 outline-none"
+          className="w-full rounded-xl border-2 border-gray-300 bg-white px-5 py-4 text-base font-medium text-gray-900 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 shadow-sm"
           value={form.assignedToRole}
           onChange={handleChange}
         >
@@ -671,30 +803,30 @@ function TemplateItem({ template, updateMutation, deleteMutation }) {
           <option value={USER_ROLES.KITCHEN_MANAGER}>Kitchen Manager</option>
         </select>
         <div className="flex items-center gap-2">
-          <label className="flex items-center gap-1.5 text-[11px] text-zinc-300">
+          <label className="flex items-center gap-2 text-sm font-semibold text-gray-900 cursor-pointer">
             <input
               name="isActive"
               type="checkbox"
               checked={form.isActive}
               onChange={handleChange}
-              className="rounded"
+              className="h-5 w-5 rounded border-gray-300 bg-white text-amber-500 focus:ring-2 focus:ring-amber-500/20"
             />
             Active
           </label>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-3 pt-1">
           <button
             type="button"
             onClick={handleSave}
             disabled={updateMutation.isPending}
-            className="flex-1 rounded-lg bg-amber-500 px-2 py-1 text-[11px] font-medium text-stone-950 disabled:opacity-70"
+            className="flex-1 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-3.5 text-base font-bold text-white shadow-lg transition-all duration-200 hover:from-amber-600 hover:to-amber-700 hover:shadow-xl disabled:opacity-70"
           >
             Save
           </button>
           <button
             type="button"
             onClick={() => setIsEditing(false)}
-            className="flex-1 rounded-lg border border-stone-700 bg-stone-900 px-2 py-1 text-[11px] text-zinc-300"
+            className="flex-1 rounded-xl border-2 border-gray-300 bg-white px-4 py-3.5 text-base font-semibold text-gray-700 transition-all duration-200 hover:bg-gray-50"
           >
             Cancel
           </button>
@@ -704,41 +836,45 @@ function TemplateItem({ template, updateMutation, deleteMutation }) {
   }
 
   return (
-    <div className="flex items-start justify-between gap-3 rounded-xl border border-stone-700 bg-stone-900/80 p-3">
-      <div className="flex-1">
-        <div className="flex items-center gap-2">
-          <p className="font-medium text-zinc-100">{template.title}</p>
-          {!template.isActive && (
-            <span className="rounded-full bg-zinc-700/40 px-2 py-0.5 text-[10px] text-zinc-400">
-              Inactive
-            </span>
+    <div className="group/item rounded-xl border-2 border-gray-200 bg-gray-50 p-5 transition-all duration-200 hover:border-amber-300 hover:bg-amber-50/30 hover:shadow-md">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2.5 mb-2">
+            <p className="font-bold text-base text-gray-900">{template.title}</p>
+            {!template.isActive && (
+              <span className="rounded-full bg-gray-200 px-3 py-1 text-xs font-bold text-gray-700 border border-gray-300">
+                Inactive
+              </span>
+            )}
+          </div>
+          {template.description && (
+            <p className="mt-1.5 text-sm text-gray-600 leading-relaxed">{template.description}</p>
           )}
+          <div className="mt-3 flex items-center gap-2.5 text-xs">
+            <span className="rounded-md bg-gray-200 px-3 py-1.5 font-semibold text-gray-700">
+              {TASK_CATEGORY_LABELS[template.category]}
+            </span>
+            <span className="text-gray-400">•</span>
+            <span className="font-semibold text-gray-600">{template.assignedToRole}</span>
+          </div>
         </div>
-        {template.description && (
-          <p className="mt-1 text-[11px] text-zinc-400">{template.description}</p>
-        )}
-        <div className="mt-1.5 flex items-center gap-2 text-[10px] text-zinc-500">
-          <span>{TASK_CATEGORY_LABELS[template.category]}</span>
-          <span>•</span>
-          <span>{template.assignedToRole}</span>
+        <div className="flex gap-2 flex-shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsEditing(true)}
+            className="rounded-lg border-2 border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 transition-all duration-200 hover:bg-gray-50 hover:border-gray-400"
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            onClick={handleDelete}
+            disabled={deleteMutation.isPending}
+            className="rounded-lg border-2 border-red-300 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 transition-all duration-200 hover:bg-red-100 disabled:opacity-50"
+          >
+            Delete
+          </button>
         </div>
-      </div>
-      <div className="flex gap-1.5">
-        <button
-          type="button"
-          onClick={() => setIsEditing(true)}
-          className="rounded-lg border border-stone-700 bg-stone-950 px-2 py-1 text-[10px] text-zinc-300 hover:bg-stone-900"
-        >
-          Edit
-        </button>
-        <button
-          type="button"
-          onClick={handleDelete}
-          disabled={deleteMutation.isPending}
-          className="rounded-lg border border-rose-700/40 bg-rose-950/20 px-2 py-1 text-[10px] text-rose-300 hover:bg-rose-950/40 disabled:opacity-70"
-        >
-          Delete
-        </button>
       </div>
     </div>
   );

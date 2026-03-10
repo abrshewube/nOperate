@@ -5,15 +5,18 @@ function RestaurantPortalLanding() {
   const navigate = useNavigate();
 
   return (
-    <section className="space-y-10">
+    <section className="space-y-12">
       <div className="max-w-3xl space-y-4">
-        <p className="text-sm font-medium uppercase tracking-[0.2em] text-amber-400">
-          Operations Portal
-        </p>
-        <h1 className="text-4xl font-semibold tracking-tight text-zinc-50">
+        <div className="flex items-center gap-2">
+          <div className="h-1.5 w-12 rounded-full bg-amber-500"></div>
+          <p className="text-sm font-bold uppercase tracking-wider text-gray-600">
+            Operations Portal
+          </p>
+        </div>
+        <h1 className="text-5xl font-bold tracking-tight text-gray-900">
           Restaurant Portal
         </h1>
-        <p className="text-zinc-300">
+        <p className="text-xl text-gray-700 leading-relaxed">
           Choose your operational access level to manage daily execution, track
           performance, and unlock live operational intelligence.
         </p>
@@ -24,7 +27,7 @@ function RestaurantPortalLanding() {
           title="Team Member"
           description="Daily tasks, orders, checklists, attendance, and training — built for front-line restaurant staff."
           badge="Staff"
-          accent="bg-emerald-500/15 text-emerald-300"
+          accent="bg-amber-500/15 text-amber-300"
           actionLabel="Enter"
           onClick={() => navigate('/login')}
         />
@@ -40,7 +43,7 @@ function RestaurantPortalLanding() {
           title="Executives"
           description="Multi-branch revenue, compliance, waste, and risk analytics across your entire restaurant group."
           badge="Executive"
-          accent="bg-fuchsia-500/15 text-fuchsia-300"
+          accent="bg-amber-500/15 text-amber-300"
           actionLabel="Command Center"
           onClick={() => navigate('/login')}
         />

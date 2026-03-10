@@ -13,16 +13,19 @@ function ExecutiveHome() {
   });
 
   return (
-    <section className="space-y-6">
-      <header className="space-y-1">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-yellow-300">
-          Executive Command Center
-        </p>
-        <h1 className="text-2xl font-semibold text-zinc-50">
+    <section className="space-y-8">
+      <header className="space-y-2">
+        <div className="flex items-center gap-2">
+          <div className="h-1.5 w-10 rounded-full bg-amber-500"></div>
+          <p className="text-xs font-bold uppercase tracking-wider text-gray-600">
+            Executive Command Center
+          </p>
+        </div>
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900">
           Restaurant Network Overview
         </h1>
-        <p className="text-xs text-zinc-400">
-          Signed in as {user?.fullName} ({user?.role})
+        <p className="text-base text-gray-700">
+          Signed in as <span className="font-semibold text-gray-900">{user?.fullName}</span> • <span className="text-gray-600">{user?.role?.replace('_', ' ')}</span>
         </p>
       </header>
 
@@ -33,7 +36,7 @@ function ExecutiveHome() {
       )}
 
       {isError && (
-        <p className="text-sm text-rose-300">
+        <p className="text-sm font-medium text-zinc-300">
           Could not load executive overview. Please try again later.
         </p>
       )}
@@ -70,11 +73,14 @@ function NetworkSummary({ network }) {
 
 function SummaryCard({ label, value }) {
   return (
-    <div className="rounded-2xl border border-stone-800 bg-stone-950/60 px-4 py-3 shadow-sm">
-      <p className="text-[11px] uppercase tracking-[0.15em] text-zinc-400">
-        {label}
-      </p>
-      <p className="mt-1 text-lg font-semibold text-zinc-50">{value}</p>
+    <div className="group relative overflow-hidden rounded-3xl border border-zinc-800/60 bg-gradient-to-br from-zinc-900/80 to-zinc-950/80 px-6 py-5 backdrop-blur-xl shadow-2xl shadow-black/40 transition-all duration-200 hover:border-yellow-500/30">
+      <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 via-transparent to-orange-500/5 opacity-0 transition-opacity duration-500 group-hover:opacity-100"></div>
+      <div className="relative">
+        <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+          {label}
+        </p>
+        <p className="text-2xl font-bold text-zinc-50">{value}</p>
+      </div>
     </div>
   );
 }
@@ -89,20 +95,22 @@ function RestaurantTable({ restaurants }) {
   }
 
   return (
-    <section className="rounded-2xl border border-stone-800 bg-stone-950/60 p-4 text-xs">
-      <header className="mb-3 flex items-center justify-between gap-2">
-        <div>
-          <h2 className="text-sm font-semibold text-zinc-50">
-            Branch performance
-          </h2>
-          <p className="text-[11px] text-zinc-400">
-            Orders and incidents in the last 7 days, per restaurant.
-          </p>
-        </div>
-        <span className="rounded-full bg-stone-900 px-3 py-1 text-[11px] text-zinc-300">
-          {restaurants.length} branches
-        </span>
-      </header>
+    <section className="group relative overflow-hidden rounded-3xl border border-zinc-800/60 bg-gradient-to-br from-zinc-900/80 to-zinc-950/80 p-6 backdrop-blur-xl shadow-2xl shadow-black/40">
+      <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 via-transparent to-orange-500/5 opacity-0 transition-opacity duration-500 group-hover:opacity-100"></div>
+      <div className="relative">
+        <header className="mb-6 flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-bold text-zinc-50">
+              Branch Performance
+            </h2>
+            <p className="mt-0.5 text-sm text-zinc-400">
+              Orders and incidents in the last 7 days, per restaurant.
+            </p>
+          </div>
+          <span className="rounded-full bg-zinc-800/50 px-3.5 py-1.5 text-xs font-semibold text-zinc-300 border border-zinc-700/50">
+            {restaurants.length} branches
+          </span>
+        </header>
 
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-[11px] text-zinc-200">
@@ -126,12 +134,12 @@ function RestaurantTable({ restaurants }) {
                 <td className="py-2 pr-3 text-right">{r.incidentsLast7}</td>
                 <td className="py-2 text-right">
                   <span
-                    className={`rounded-full px-2 py-0.5 ${
+                    className={`rounded-full px-2 py-0.5 font-medium ${
                       r.complianceScore >= 90
-                        ? 'bg-emerald-500/10 text-emerald-300'
+                        ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
                         : r.complianceScore >= 70
-                          ? 'bg-amber-500/10 text-amber-300'
-                          : 'bg-rose-500/10 text-rose-300'
+                          ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                          : 'bg-zinc-800/50 text-zinc-400 border border-zinc-700/50'
                     }`}
                   >
                     {r.complianceScore}%
@@ -141,6 +149,7 @@ function RestaurantTable({ restaurants }) {
             ))}
           </tbody>
         </table>
+      </div>
       </div>
     </section>
   );

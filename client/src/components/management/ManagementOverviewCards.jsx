@@ -5,19 +5,19 @@ import { fetchRestaurantOverview } from '../../services/metricsApi.js';
 function StatCard({ label, value, tone }) {
   const toneClass =
     tone === 'success'
-      ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/40'
+      ? 'bg-green-50 text-green-700 border-green-200'
       : tone === 'warn'
-        ? 'bg-amber-500/10 text-amber-300 border-amber-500/40'
-        : 'bg-zinc-800/80 text-zinc-100 border-stone-700';
+        ? 'bg-amber-50 text-amber-700 border-amber-200'
+        : 'bg-gray-50 text-gray-900 border-gray-200';
 
   return (
     <div
-      className={`rounded-2xl border px-4 py-3 text-xs shadow-sm ${toneClass}`}
+      className={`rounded-xl border-2 px-5 py-4 shadow-sm ${toneClass}`}
     >
-      <p className="text-[11px] uppercase tracking-[0.15em] text-zinc-400">
+      <p className="text-xs font-bold uppercase tracking-wide text-gray-600">
         {label}
       </p>
-      <p className="mt-1 text-lg font-semibold">{value}</p>
+      <p className="mt-2 text-2xl font-bold">{value}</p>
     </div>
   );
 }
@@ -34,17 +34,21 @@ function ManagementOverviewCards() {
 
   if (isLoading) {
     return (
-      <p className="text-sm text-zinc-300">
-        Loading restaurant overview metrics...
-      </p>
+      <div className="flex items-center justify-center py-8">
+        <p className="text-sm text-gray-600">
+          Loading restaurant overview metrics...
+        </p>
+      </div>
     );
   }
 
   if (isError || !data) {
     return (
-      <p className="text-sm text-rose-300">
-        Could not load metrics. Please try again later.
-      </p>
+      <div className="rounded-xl border-2 border-red-200 bg-red-50 p-4">
+        <p className="text-sm font-medium text-red-800">
+          Could not load metrics. Please try again later.
+        </p>
+      </div>
     );
   }
 

@@ -36,81 +36,105 @@ function KitchenTrackerPage() {
         : ready;
 
   return (
-    <section className="space-y-4">
-      <header>
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-amber-400">
-          Kitchen Tracker
-        </p>
-        <h1 className="text-2xl font-semibold text-zinc-50">
-          {restaurant?.name} — Kitchen queue
+    <section className="space-y-6">
+      <header className="space-y-2">
+        <div className="flex items-center gap-2">
+          <div className="h-1.5 w-8 sm:w-10 rounded-full bg-amber-500"></div>
+          <p className="text-xs font-bold uppercase tracking-wider text-gray-600">
+            Kitchen Tracker
+          </p>
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
+          {restaurant?.name}
         </h1>
-        <p className="text-xs text-zinc-400">
+        <p className="text-sm sm:text-base text-gray-700">
           Orders received from waiters. Update status as you start and finish dishes.
         </p>
       </header>
 
-      <section className="rounded-2xl border border-stone-800 bg-stone-950/60 p-4 text-xs">
-        <header className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <span className="text-sm font-semibold text-zinc-50">
-            Active dishes
-          </span>
-          <div className="inline-flex rounded-full border border-stone-700 bg-stone-900/80 p-1 text-[11px] font-medium text-zinc-300">
-            <StatusTab
-              id="PENDING"
-              label={`Pending (${pending.length})`}
-              active={statusFilter}
-              onChange={setStatusFilter}
-            />
-            <StatusTab
-              id="IN_PROGRESS"
-              label={`In Progress (${inProgress.length})`}
-              active={statusFilter}
-              onChange={setStatusFilter}
-            />
-            <StatusTab
-              id="READY"
-              label={`Completed (${ready.length})`}
-              active={statusFilter}
-              onChange={setStatusFilter}
-            />
+      <section className="rounded-3xl border-2 border-gray-200 bg-white p-4 sm:p-6 lg:p-8 shadow-lg">
+        <header className="mb-4 sm:mb-6 flex flex-col gap-4">
+          <div>
+            <h2 className="text-lg sm:text-xl font-bold text-gray-900">
+              Active Dishes
+            </h2>
+            <p className="mt-1 text-xs sm:text-sm text-gray-600">
+              Manage dish preparation status
+            </p>
           </div>
-          {queueQuery.isFetching && (
-            <span className="text-[10px] text-zinc-400">Refreshing…</span>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-1 min-w-0 rounded-2xl bg-gray-100 p-1.5 border border-gray-200">
+              <StatusTab
+                id="PENDING"
+                label={`Pending (${pending.length})`}
+                active={statusFilter}
+                onChange={setStatusFilter}
+              />
+              <StatusTab
+                id="IN_PROGRESS"
+                label={`In Progress (${inProgress.length})`}
+                active={statusFilter}
+                onChange={setStatusFilter}
+              />
+              <StatusTab
+                id="READY"
+                label={`Ready (${ready.length})`}
+                active={statusFilter}
+                onChange={setStatusFilter}
+              />
+            </div>
+            {queueQuery.isFetching && (
+              <span className="rounded-full bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-700 whitespace-nowrap">
+                Refreshing…
+              </span>
+            )}
+          </div>
         </header>
 
         {queueQuery.isLoading && (
-          <p className="text-zinc-300">Loading queue...</p>
+          <div className="flex items-center justify-center py-12">
+            <p className="text-gray-600">Loading queue...</p>
+          </div>
         )}
         {queueQuery.isError && (
-          <p className="text-rose-300">
-            Could not load kitchen queue. Please try again.
-          </p>
+          <div className="rounded-xl border-2 border-red-200 bg-red-50 p-4">
+            <p className="text-sm font-medium text-red-800">
+              Could not load kitchen queue. Please try again.
+            </p>
+          </div>
         )}
 
-        <div className="space-y-2">
+        <div className="space-y-3">
           {visible.map((order) => (
             <article
               key={order._id || order.id}
-              className="flex items-center justify-between rounded-xl border border-stone-700 bg-stone-900/80 px-3 py-2"
+              className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border-2 border-gray-200 bg-gray-50 p-4 sm:px-5 sm:py-4 transition-all hover:border-amber-300 hover:bg-amber-50/30 hover:shadow-md"
             >
-              <div>
-                <p className="text-xs font-medium text-zinc-100">
-                  Table {order.tableNumber} — {order.itemName}
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <p className="text-base sm:text-lg font-bold text-gray-900">
+                    Table {order.tableNumber}
+                  </p>
+                  <div className="h-1 w-1 rounded-full bg-gray-400"></div>
+                  <p className="text-base sm:text-lg font-bold text-gray-900 truncate">
+                    {order.itemName}
+                  </p>
+                </div>
+                <p className="text-xs sm:text-sm text-gray-600 mb-1">
+                  {order.guestName || 'Guest'}
                 </p>
-                <p className="text-[11px] text-zinc-400">
-                  {order.guestName || 'Guest'} •{' '}
+                <p className="text-xs text-gray-500">
                   {new Date(order.orderedAt).toLocaleTimeString()}
                 </p>
               </div>
-              <div className="flex items-center gap-2 text-[10px]">
+              <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
                 <span
-                  className={`rounded-full px-2 py-0.5 ${
+                  className={`rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-bold whitespace-nowrap ${
                     order.status === 'READY'
-                      ? 'bg-emerald-500/10 text-emerald-300'
+                      ? 'bg-green-100 text-green-700 border border-green-200'
                       : order.status === 'IN_PROGRESS'
-                        ? 'bg-amber-500/10 text-amber-300'
-                        : 'bg-zinc-700/40 text-zinc-200'
+                        ? 'bg-amber-100 text-amber-700 border border-amber-200'
+                        : 'bg-gray-200 text-gray-700 border border-gray-300'
                   }`}
                 >
                   {order.status}
@@ -129,12 +153,12 @@ function KitchenTrackerPage() {
                           : 'READY',
                     })
                   }
-                  className="rounded-full border border-amber-500/60 px-3 py-1 text-[10px] font-medium text-amber-300 hover:bg-amber-500/10 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-xl bg-amber-500 px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md transition-all hover:bg-amber-600 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
                 >
                   {order.status === 'PENDING'
                     ? 'Accept'
                     : order.status === 'IN_PROGRESS'
-                      ? 'Mark ready'
+                      ? 'Mark Ready'
                       : 'Ready'}
                 </button>
               </div>
@@ -142,9 +166,11 @@ function KitchenTrackerPage() {
           ))}
 
           {visible.length === 0 && !queueQuery.isLoading && (
-            <p className="py-4 text-center text-[11px] text-zinc-400">
-              No dishes in this column.
-            </p>
+            <div className="rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-12 text-center">
+              <p className="text-sm text-gray-500">
+                No dishes in this column.
+              </p>
+            </div>
           )}
         </div>
       </section>
@@ -158,10 +184,10 @@ function StatusTab({ id, label, active, onChange }) {
     <button
       type="button"
       onClick={() => onChange(id)}
-      className={`rounded-full px-4 py-1.5 transition ${
+      className={`rounded-xl px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold transition-all flex-1 sm:flex-initial ${
         isActive
-          ? 'bg-amber-500 text-stone-950'
-          : 'text-zinc-400 hover:text-zinc-100'
+          ? 'bg-white text-amber-600 shadow-md'
+          : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
       }`}
     >
       {label}

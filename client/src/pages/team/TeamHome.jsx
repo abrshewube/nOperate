@@ -28,22 +28,25 @@ function TeamHome() {
   });
 
   return (
-    <section className="space-y-6">
-      <header>
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-emerald-400">
-          Team Member View
-        </p>
-        <h1 className="text-2xl font-semibold text-zinc-50">
+    <section className="space-y-4 sm:space-y-6 lg:space-y-8">
+      <header className="space-y-1.5 sm:space-y-2">
+        <div className="flex items-center gap-2">
+          <div className="h-1.5 w-8 sm:w-10 rounded-full bg-amber-500"></div>
+          <p className="text-xs font-bold uppercase tracking-wider text-gray-600">
+            Team Member View
+          </p>
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
           Welcome back, {user?.fullName}
         </h1>
-        <p className="text-xs text-zinc-400">
-          {restaurant?.name} — {user?.role}
+        <p className="text-sm sm:text-base text-gray-700">
+          {restaurant?.name} • <span className="text-gray-600">{user?.role?.replace('_', ' ')}</span>
         </p>
       </header>
 
       <QuickLinksBar role={user?.role} />
 
-      <nav className="inline-flex rounded-full border border-emerald-600/40 bg-stone-950/80 p-1 text-xs font-medium text-zinc-300">
+      <nav className="flex flex-wrap gap-1 rounded-2xl bg-gray-100 p-1.5 border border-gray-200 shadow-sm">
         <TabButton id="tasks" activeTab={activeTab} onChange={setActiveTab}>
           Daily Tasks
         </TabButton>
@@ -62,7 +65,11 @@ function TeamHome() {
           activeTab={activeTab}
           onChange={() => {}}
         >
-          <Link to="/team/daily-operations">Open Daily Operations →</Link>
+          <Link to="/team/daily-operations" className="flex items-center gap-1">
+            <span className="hidden sm:inline">Daily Operations</span>
+            <span className="sm:hidden">Operations</span>
+            <span className="hidden sm:inline">→</span>
+          </Link>
         </TabButton>
       </nav>
 
@@ -82,48 +89,75 @@ function QuickLinksBar({ role }) {
 
   if (role === 'WAITER') {
     return (
-      <div className="flex items-center justify-between rounded-2xl border border-emerald-600/30 bg-stone-950/70 px-4 py-3 text-xs text-zinc-200">
-        <p className="text-[11px] text-zinc-400">
-          Manage guest food and drink orders from the floor.
-        </p>
-        <Link
-          to="/waiter/orders"
-          className="rounded-full bg-emerald-500 px-3 py-1 text-[11px] font-semibold text-stone-950 shadow shadow-emerald-500/30 hover:bg-emerald-400"
-        >
-          Go to orders
-        </Link>
+      <div className="rounded-3xl border-2 border-gray-200 bg-white px-4 py-4 sm:px-6 sm:py-5 shadow-lg">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-amber-100">
+              <svg className="h-5 w-5 sm:h-6 sm:w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+            </div>
+            <p className="text-sm font-semibold text-gray-700">
+              Manage guest food and drink orders from the floor.
+            </p>
+          </div>
+          <Link
+            to="/waiter/orders"
+            className="w-full sm:w-auto rounded-xl bg-amber-500 px-6 py-3 text-sm font-bold text-white shadow-md transition-all duration-200 hover:bg-amber-600 hover:shadow-lg text-center"
+          >
+            Go to orders
+          </Link>
+        </div>
       </div>
     );
   }
 
   if (role === 'CHEF' || role === 'KITCHEN_MANAGER') {
     return (
-      <div className="flex items-center justify-between rounded-2xl border border-amber-500/30 bg-stone-950/70 px-4 py-3 text-xs text-zinc-200">
-        <p className="text-[11px] text-zinc-400">
-          See the live kitchen queue and update dish status.
-        </p>
-        <Link
-          to="/kitchen/tracker"
-          className="rounded-full bg-amber-500 px-3 py-1 text-[11px] font-semibold text-stone-950 shadow shadow-amber-500/30 hover:bg-amber-400"
-        >
-          Open kitchen tracker
-        </Link>
+      <div className="rounded-3xl border-2 border-gray-200 bg-white px-4 py-4 sm:px-6 sm:py-5 shadow-lg">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-amber-100">
+              <svg className="h-5 w-5 sm:h-6 sm:w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+            </div>
+            <p className="text-sm font-semibold text-gray-700">
+              See the live kitchen queue and update dish status.
+            </p>
+          </div>
+          <Link
+            to="/kitchen/tracker"
+            className="w-full sm:w-auto rounded-xl bg-amber-500 px-6 py-3 text-sm font-bold text-white shadow-md transition-all duration-200 hover:bg-amber-600 hover:shadow-lg text-center"
+          >
+            Open kitchen tracker
+          </Link>
+        </div>
       </div>
     );
   }
 
   if (role === 'BARISTA') {
     return (
-      <div className="flex items-center justify-between rounded-2xl border border-emerald-500/30 bg-stone-950/70 px-4 py-3 text-xs text-zinc-200">
-        <p className="text-[11px] text-zinc-400">
-          Monitor drink orders and mark drinks ready for pickup.
-        </p>
-        <Link
-          to="/barista/queue"
-          className="rounded-full bg-emerald-500 px-3 py-1 text-[11px] font-semibold text-stone-950 shadow shadow-emerald-500/30 hover:bg-emerald-400"
-        >
-          Open drink queue
-        </Link>
+      <div className="rounded-3xl border-2 border-gray-200 bg-white px-4 py-4 sm:px-6 sm:py-5 shadow-lg">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-amber-100">
+              <svg className="h-5 w-5 sm:h-6 sm:w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              </svg>
+            </div>
+            <p className="text-sm font-semibold text-gray-700">
+              Monitor drink orders and mark drinks ready for pickup.
+            </p>
+          </div>
+          <Link
+            to="/barista/queue"
+            className="w-full sm:w-auto rounded-xl bg-amber-500 px-6 py-3 text-sm font-bold text-white shadow-md transition-all duration-200 hover:bg-amber-600 hover:shadow-lg text-center"
+          >
+            Open drink queue
+          </Link>
+        </div>
       </div>
     );
   }
@@ -137,10 +171,10 @@ function TabButton({ id, activeTab, onChange, children }) {
     <button
       type="button"
       onClick={() => onChange(id)}
-      className={`rounded-full px-4 py-1.5 transition ${
+      className={`relative rounded-xl px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all duration-200 flex-1 sm:flex-initial ${
         isActive
-          ? 'bg-emerald-500 text-stone-950'
-          : 'text-zinc-400 hover:text-zinc-100'
+          ? 'bg-white text-amber-600 shadow-md'
+          : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
       }`}
     >
       {children}
@@ -160,68 +194,89 @@ function DailyTasksTab({ tasksQuery, token }) {
 
   if (tasksQuery.isLoading) {
     return (
-      <p className="text-sm text-zinc-300">Loading today&apos;s tasks...</p>
+      <div className="rounded-3xl border-2 border-gray-200 bg-white p-4 sm:p-8 shadow-lg">
+        <p className="text-sm text-gray-600">Loading today&apos;s tasks...</p>
+      </div>
     );
   }
 
   if (tasksQuery.isError) {
     return (
-      <p className="text-sm text-rose-300">
-        Could not load tasks. Please try again.
-      </p>
+      <div className="rounded-3xl border-2 border-red-200 bg-red-50 p-4 sm:p-8 shadow-lg">
+        <p className="text-sm font-medium text-red-800">
+          Could not load tasks. Please try again.
+        </p>
+      </div>
     );
   }
 
   const tasks = tasksQuery.data || [];
 
   return (
-    <section className="space-y-4 rounded-2xl border border-stone-800 bg-stone-950/60 p-4">
-      <header className="flex items-center justify-between gap-2">
-        <div>
-          <h2 className="text-sm font-semibold text-zinc-50">Today&apos;s tasks</h2>
-          <p className="text-[11px] text-zinc-400">
-            Opening, midday, closing, and handover checklists.
-          </p>
-        </div>
-        <span className="rounded-full bg-stone-900 px-3 py-1 text-[11px] text-zinc-300">
-          {tasks.length} tasks
-        </span>
-      </header>
+    <section className="rounded-3xl border-2 border-gray-200 bg-white p-4 sm:p-6 lg:p-8 shadow-lg">
+      <div className="relative">
+        <header className="mb-4 sm:mb-6 flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg sm:text-xl font-bold text-gray-900">Today&apos;s Tasks</h2>
+            <p className="mt-1 text-xs sm:text-sm text-gray-600">
+              Opening, midday, closing, and handover checklists.
+            </p>
+          </div>
+          <span className="rounded-full bg-amber-100 px-3 sm:px-4 py-1 sm:py-1.5 text-xs font-bold text-amber-700 border border-amber-200">
+            {tasks.length}
+          </span>
+        </header>
 
-      <div className="space-y-2 text-xs">
-        {tasks.map((task) => (
-          <button
-            key={task._id || task.id}
-            type="button"
-            onClick={() =>
-              !task.completedAt && completeMutation.mutate(task._id || task.id)
-            }
-            className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left transition ${
-              task.completedAt
-                ? 'border-emerald-500/40 bg-emerald-500/5 text-emerald-100'
-                : 'border-stone-700 bg-stone-900/80 text-zinc-100 hover:border-emerald-400/70'
-            }`}
-          >
-            <div>
-              <p className="font-medium">{task.title}</p>
-              {task.description && (
-                <p className="text-[11px] text-zinc-400">{task.description}</p>
-              )}
-            </div>
-            <div className="text-right text-[10px] text-zinc-400">
-              <p>{task.category}</p>
-              <p>
-                {task.completedAt ? 'Completed' : 'Tap to mark complete'}
+        <div className="space-y-2 sm:space-y-3">
+          {tasks.map((task) => (
+            <button
+              key={task._id || task.id}
+              type="button"
+              onClick={() =>
+                !task.completedAt && completeMutation.mutate(task._id || task.id)
+              }
+              disabled={!!task.completedAt || completeMutation.isPending}
+              className={`group/item relative w-full rounded-xl border-2 p-4 sm:p-5 text-left transition-all duration-200 ${
+                task.completedAt
+                  ? 'border-green-200 bg-green-50'
+                  : 'border-gray-200 bg-gray-50 hover:border-amber-400 hover:bg-amber-50/30 cursor-pointer shadow-sm hover:shadow-md'
+              } ${completeMutation.isPending ? 'opacity-50 cursor-wait' : ''}`}
+            >
+              <div className="flex items-start justify-between gap-3 sm:gap-4">
+                <div className="flex-1 min-w-0">
+                  <p className={`font-bold text-sm sm:text-base ${
+                    task.completedAt ? 'text-green-700' : 'text-gray-900'
+                  }`}>
+                    {task.title}
+                  </p>
+                  {task.description && (
+                    <p className={`mt-1.5 sm:mt-2 text-xs sm:text-sm leading-relaxed font-medium ${
+                      task.completedAt ? 'text-green-600' : 'text-gray-600'
+                    }`}>
+                      {task.description}
+                    </p>
+                  )}
+                </div>
+                <div className="text-right flex-shrink-0">
+                  <p className="text-xs text-gray-500 mb-1 sm:mb-2 font-medium">{task.category}</p>
+                  <p className={`text-xs font-bold ${
+                    task.completedAt ? 'text-green-600' : 'text-gray-500'
+                  }`}>
+                    {task.completedAt ? '✓ Completed' : 'Tap to complete'}
+                  </p>
+                </div>
+              </div>
+            </button>
+          ))}
+
+          {tasks.length === 0 && (
+            <div className="rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-8 sm:p-12 text-center">
+              <p className="text-sm text-gray-500">
+                No tasks assigned for today.
               </p>
             </div>
-          </button>
-        ))}
-
-        {tasks.length === 0 && (
-          <p className="py-4 text-center text-xs text-zinc-400">
-            No tasks assigned for today.
-          </p>
-        )}
+          )}
+        </div>
       </div>
     </section>
   );
@@ -247,84 +302,111 @@ function AttendanceTab({ attendanceQuery, token }) {
   const latest = attendanceQuery.data?.[0];
 
   return (
-    <div className="grid gap-4 md:grid-cols-[1.2fr,1.4fr]">
-      <section className="space-y-3 rounded-2xl border border-stone-800 bg-stone-950/60 p-4 text-xs">
-        <h2 className="text-sm font-semibold text-zinc-50">Today&apos;s shift</h2>
-        <p className="text-[11px] text-zinc-400">
-          Use this to check in and out for your current shift.
-        </p>
+    <div className="grid gap-4 sm:gap-6 md:grid-cols-[1.2fr,1.4fr]">
+      <section className="rounded-3xl border-2 border-gray-200 bg-white p-4 sm:p-6 shadow-lg">
+        <div className="space-y-4 sm:space-y-5">
+          <div>
+            <h2 className="text-lg sm:text-xl font-bold text-gray-900">Today&apos;s Shift</h2>
+            <p className="mt-1 text-xs sm:text-sm text-gray-600">
+              Use this to check in and out for your current shift.
+            </p>
+          </div>
 
-        <div className="space-y-2 rounded-xl bg-stone-900/80 p-3">
-          <p className="text-[11px] text-zinc-400">Status</p>
-          <p className="text-sm font-medium text-zinc-50">
-            {latest?.checkInAt
-              ? latest?.checkOutAt
-                ? 'Shift completed'
-                : 'Checked in'
-              : 'Not checked in'}
-          </p>
-        </div>
+          <div className="rounded-xl border-2 border-gray-200 bg-gray-50 p-4 sm:p-5">
+            <p className="text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wide">Status</p>
+            <p className="text-base sm:text-lg font-bold text-gray-900">
+              {latest?.checkInAt
+                ? latest?.checkOutAt
+                  ? 'Shift completed'
+                  : 'Checked in'
+                : 'Not checked in'}
+            </p>
+          </div>
 
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => checkInMutation.mutate()}
-            disabled={checkInMutation.isPending || latest?.checkInAt}
-            className="flex-1 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-semibold text-stone-950 shadow-lg shadow-emerald-500/30 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            {checkInMutation.isPending ? 'Checking in...' : 'Check in'}
-          </button>
-          <button
-            type="button"
-            onClick={() => checkOutMutation.mutate()}
-            disabled={
-              checkOutMutation.isPending || !latest?.checkInAt || latest?.checkOutAt
-            }
-            className="flex-1 rounded-xl bg-amber-500 px-3 py-2 text-xs font-semibold text-stone-950 shadow-lg shadow-amber-500/30 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            {checkOutMutation.isPending ? 'Checking out...' : 'Check out'}
-          </button>
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => checkInMutation.mutate()}
+              disabled={checkInMutation.isPending || latest?.checkInAt}
+              className="flex-1 rounded-xl bg-amber-500 px-4 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-white shadow-md transition-all duration-200 hover:bg-amber-600 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {checkInMutation.isPending ? 'Checking in...' : 'Check in'}
+            </button>
+            <button
+              type="button"
+              onClick={() => checkOutMutation.mutate()}
+              disabled={
+                checkOutMutation.isPending || !latest?.checkInAt || latest?.checkOutAt
+              }
+              className="flex-1 rounded-xl bg-gray-700 px-4 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-white shadow-md transition-all duration-200 hover:bg-gray-800 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {checkOutMutation.isPending ? 'Checking out...' : 'Check out'}
+            </button>
+          </div>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-stone-800 bg-stone-950/60 p-4 text-xs">
-        <h2 className="mb-2 text-sm font-semibold text-zinc-50">
-          Recent attendance
-        </h2>
+      <section className="rounded-3xl border-2 border-gray-200 bg-white p-4 sm:p-6 shadow-lg">
+        <div className="relative">
+          <h2 className="mb-5 text-xl font-bold text-gray-900">
+            Recent Attendance
+          </h2>
         {attendanceQuery.isLoading && (
           <p className="text-zinc-300">Loading attendance...</p>
         )}
         {attendanceQuery.isError && (
-          <p className="text-rose-300">Could not load attendance.</p>
+          <p className="text-sm font-medium text-zinc-300">Could not load attendance.</p>
         )}
 
-        <div className="mt-1 space-y-2">
-          {(attendanceQuery.data || []).map((record) => (
-            <div
-              key={record._id || record.id}
-              className="flex items-center justify-between rounded-xl border border-stone-700 bg-stone-900/80 px-3 py-2"
-            >
-              <div>
-                <p className="text-[11px] text-zinc-400">
-                  {new Date(record.shiftDate).toLocaleDateString()}
-                </p>
-                <p className="text-xs text-zinc-100">
-                  In:{' '}
-                  {record.checkInAt
-                    ? new Date(record.checkInAt).toLocaleTimeString()
-                    : '-'}
-                  {' • '}Out:{' '}
-                  {record.checkOutAt
-                    ? new Date(record.checkOutAt).toLocaleTimeString()
-                    : '-'}
-                </p>
-              </div>
+          {attendanceQuery.isLoading && (
+            <div className="flex items-center justify-center py-8">
+              <p className="text-sm text-gray-500">Loading attendance...</p>
             </div>
-          ))}
-          {(attendanceQuery.data || []).length === 0 && !attendanceQuery.isLoading && (
-            <p className="text-center text-[11px] text-zinc-400">
-              No attendance records yet.
-            </p>
+          )}
+          {attendanceQuery.isError && (
+            <div className="rounded-xl border-2 border-red-200 bg-red-50 p-4">
+              <p className="text-sm font-medium text-red-800">Could not load attendance.</p>
+            </div>
+          )}
+
+          {!attendanceQuery.isLoading && !attendanceQuery.isError && (
+            <div className="space-y-3">
+              {(attendanceQuery.data || []).map((record) => (
+                <div
+                  key={record._id || record.id}
+                  className="rounded-xl border-2 border-gray-200 bg-gray-50 p-4 transition-all duration-200 hover:border-amber-300 hover:bg-amber-50/30 hover:shadow-sm"
+                >
+                  <p className="text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wide">
+                    {new Date(record.shiftDate).toLocaleDateString()}
+                  </p>
+                  <div className="flex items-center gap-4 text-sm">
+                    <div>
+                      <span className="text-gray-500">In: </span>
+                      <span className="font-bold text-gray-900">
+                        {record.checkInAt
+                          ? new Date(record.checkInAt).toLocaleTimeString()
+                          : '-'}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-gray-500">Out: </span>
+                      <span className="font-bold text-gray-900">
+                        {record.checkOutAt
+                          ? new Date(record.checkOutAt).toLocaleTimeString()
+                          : '-'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {(attendanceQuery.data || []).length === 0 && (
+                <div className="rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-6 sm:p-8 text-center">
+                  <p className="text-sm text-gray-500">
+                    No attendance records yet.
+                  </p>
+                </div>
+              )}
+            </div>
           )}
         </div>
       </section>
@@ -376,78 +458,109 @@ function IncidentTab({ token }) {
   };
 
   return (
-    <section className="space-y-3 rounded-2xl border border-stone-800 bg-stone-950/60 p-4 text-xs">
-      <h2 className="text-sm font-semibold text-zinc-50">Report an incident</h2>
-      <p className="text-[11px] text-zinc-400">
-        Safety issues, equipment malfunction, customer issues, or supply
-        shortages.
-      </p>
-
-      <form className="space-y-3" onSubmit={handleSubmit}>
-        <div className="space-y-1.5">
-          <label className="block text-zinc-300">Incident type</label>
-          <input
-            name="type"
-            type="text"
-            className="w-full rounded-xl border border-stone-700 bg-stone-900/80 px-3 py-1.5 text-[11px] text-zinc-100 outline-none ring-emerald-500/0 transition focus:ring-2 focus:ring-emerald-500/70"
-            value={form.type}
-            onChange={handleChange}
-            placeholder="e.g. Safety, Customer issue"
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="block text-zinc-300">Description</label>
-          <textarea
-            name="description"
-            rows={3}
-            className="w-full rounded-xl border border-stone-700 bg-stone-900/80 px-3 py-1.5 text-[11px] text-zinc-100 outline-none ring-emerald-500/0 transition focus:ring-2 focus:ring-emerald-500/70"
-            value={form.description}
-            onChange={handleChange}
-            placeholder="What happened? Include time, location, and people involved."
-          />
-        </div>
-
-        <div className="flex gap-3">
-          <div className="flex-1 space-y-1.5">
-            <label className="block text-zinc-300">Severity</label>
-            <select
-              name="severity"
-              className="w-full rounded-xl border border-stone-700 bg-stone-900/80 px-3 py-1.5 text-[11px] text-zinc-100 outline-none ring-emerald-500/0 transition focus:ring-2 focus:ring-emerald-500/70"
-              value={form.severity}
-              onChange={handleChange}
-            >
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-            </select>
+    <section className="flex justify-center px-4 sm:px-6">
+      <div className="w-full max-w-full sm:max-w-2xl md:max-w-3xl">
+        <div className="rounded-3xl border-2 border-gray-200 bg-white p-4 sm:p-6 lg:p-8 shadow-xl">
+          <div className="mb-6 sm:mb-8 text-center">
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Report an Incident</h2>
+            <p className="text-sm sm:text-base text-gray-600">
+              Safety issues, equipment malfunction, customer issues, or supply shortages.
+            </p>
           </div>
-          <label className="mt-5 inline-flex items-center gap-2 text-[11px] text-zinc-300">
-            <input
-              type="checkbox"
-              name="anonymous"
-              checked={form.anonymous}
-              onChange={handleChange}
-              className="h-3 w-3 rounded border-stone-600 bg-stone-900 text-emerald-500"
-            />
-            Submit anonymously
-          </label>
+
+          <form className="space-y-4 sm:space-y-6" onSubmit={handleSubmit}>
+            <div className="space-y-2.5">
+              <label className="block text-sm font-bold text-gray-900 uppercase tracking-wide">
+                Incident Type
+              </label>
+              <input
+                name="type"
+                type="text"
+                className="w-full rounded-xl border-2 border-gray-300 bg-white px-5 py-4 text-base font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 shadow-sm"
+                value={form.type}
+                onChange={handleChange}
+                placeholder="e.g. Safety, Customer issue"
+              />
+            </div>
+
+            <div className="space-y-2.5">
+              <label className="block text-sm font-bold text-gray-900 uppercase tracking-wide">
+                Description
+              </label>
+              <textarea
+                name="description"
+                rows={5}
+                className="w-full rounded-xl border-2 border-gray-300 bg-white px-5 py-4 text-base font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 resize-none shadow-sm"
+                value={form.description}
+                onChange={handleChange}
+                placeholder="What happened? Include time, location, and people involved."
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2.5">
+                <label className="block text-sm font-bold text-gray-900 uppercase tracking-wide">
+                  Severity
+                </label>
+                <select
+                  name="severity"
+                  className="w-full rounded-xl border-2 border-gray-300 bg-white px-5 py-4 text-base font-medium text-gray-900 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 shadow-sm"
+                  value={form.severity}
+                  onChange={handleChange}
+                >
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+              <div className="flex items-end">
+                <label className="flex items-center gap-3 w-full p-4 rounded-xl border-2 border-gray-200 bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors">
+                  <input
+                    type="checkbox"
+                    name="anonymous"
+                    checked={form.anonymous}
+                    onChange={handleChange}
+                    className="h-5 w-5 rounded border-gray-300 bg-white text-amber-500 focus:ring-2 focus:ring-amber-500/20"
+                  />
+                  <span className="text-sm font-semibold text-gray-900">Submit anonymously</span>
+                </label>
+              </div>
+            </div>
+
+            {message && (
+              <div className={`rounded-xl border-2 px-5 py-4 ${
+                message.includes('submitted') 
+                  ? 'border-green-300 bg-green-50' 
+                  : 'border-red-300 bg-red-50'
+              }`}>
+                <p className={`text-sm font-semibold ${
+                  message.includes('submitted') ? 'text-green-800' : 'text-red-800'
+                }`} role="status">
+                  {message}
+                </p>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={mutation.isPending}
+              className="w-full rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-8 py-5 text-base font-bold text-white shadow-lg transition-all duration-200 hover:from-amber-600 hover:to-amber-700 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              {mutation.isPending ? (
+                <span className="flex items-center justify-center gap-3">
+                  <svg className="h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Submitting...
+                </span>
+              ) : (
+                'Submit Incident Report'
+              )}
+            </button>
+          </form>
         </div>
-
-        {message && (
-          <p className="text-[11px] text-zinc-300" role="status">
-            {message}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={mutation.isPending}
-          className="w-full rounded-xl bg-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-stone-950 shadow-lg shadow-emerald-500/30 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          {mutation.isPending ? 'Submitting...' : 'Submit incident'}
-        </button>
-      </form>
+      </div>
     </section>
   );
 }
