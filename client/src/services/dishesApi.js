@@ -6,4 +6,18 @@ export async function fetchDishes(token) {
   return res.data.items;
 }
 
+export async function createDish(token, payload) {
+  const res = await apiClient.post('/dishes', payload, getAuthHeaders(token));
+  return res.data;
+}
+
+export async function updateDish(token, dishId, payload) {
+  const res = await apiClient.patch(
+    `/dishes/${dishId}`,
+    payload,
+    getAuthHeaders(token),
+  );
+  return res.data;
+}
+
 

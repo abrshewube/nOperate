@@ -42,10 +42,11 @@ function LoginPage() {
       } else if (
         role === USER_ROLES.RESTAURANT_MANAGER ||
         role === USER_ROLES.SUPERVISOR ||
-        role === USER_ROLES.KITCHEN_MANAGER ||
-        role === USER_ROLES.INVENTORY_MANAGER
+        role === USER_ROLES.KITCHEN_MANAGER
       ) {
         target = '/management';
+      } else if (role === USER_ROLES.INVENTORY_MANAGER) {
+        target = '/inventory';
       }
 
       navigate(target, { replace: true });

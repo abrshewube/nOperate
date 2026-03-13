@@ -20,6 +20,11 @@ const taskTemplateSchema = new mongoose.Schema(
       enum: Object.values(TASK_CATEGORIES),
       required: true,
     },
+    // If true, this checklist item is meant to be verified via QR scan on-site
+    requiresQrScan: {
+      type: Boolean,
+      default: false,
+    },
     isActive: {
       type: Boolean,
       default: true,

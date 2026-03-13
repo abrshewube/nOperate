@@ -140,22 +140,68 @@ function QuickLinksBar({ role }) {
   if (role === 'BARISTA') {
     return (
       <div className="rounded-3xl border-2 border-gray-200 bg-white px-4 py-4 sm:px-6 sm:py-5 shadow-lg">
+        <div className="flex flex-col gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-amber-100">
+                <svg className="h-5 w-5 sm:h-6 sm:w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
+              </div>
+              <p className="text-sm font-semibold text-gray-700">
+                Monitor drink orders and mark drinks ready for pickup.
+              </p>
+            </div>
+            <Link
+              to="/barista/queue"
+              className="w-full sm:w-auto rounded-xl bg-amber-500 px-6 py-3 text-sm font-bold text-white shadow-md transition-all duration-200 hover:bg-amber-600 hover:shadow-lg text-center"
+            >
+              Open drink queue
+            </Link>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 border-t border-dashed border-gray-200 pt-3 sm:pt-4 mt-2">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-amber-100">
+                <svg className="h-5 w-5 sm:h-6 sm:w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h4l2 3h7a1 1 0 01.8.4l3 4a1 1 0 01-1.6 1.2L18 9H9a1 1 0 01-.8-.4L6.2 6H4v13h16a1 1 0 110 2H4a2 2 0 01-2-2V4z" />
+                </svg>
+              </div>
+              <p className="text-sm font-semibold text-gray-700">
+                Scan QR at your station to complete on-site bar checklist items.
+              </p>
+            </div>
+            <Link
+              to="/team/scan-qr"
+              className="w-full sm:w-auto rounded-xl border-2 border-amber-500 bg-white px-6 py-3 text-sm font-bold text-amber-700 shadow-sm transition-all duration-200 hover:bg-amber-50 hover:shadow-md text-center"
+            >
+              Open QR scanner
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (role === 'CLEANER') {
+    return (
+      <div className="rounded-3xl border-2 border-gray-200 bg-white px-4 py-4 sm:px-6 sm:py-5 shadow-lg">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-amber-100">
               <svg className="h-5 w-5 sm:h-6 sm:w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h4l2 3h7a1 1 0 01.8.4l3 4a1 1 0 01-1.6 1.2L18 9H9a1 1 0 01-.8-.4L6.2 6H4v13h16a1 1 0 110 2H4a2 2 0 01-2-2V4z" />
               </svg>
             </div>
             <p className="text-sm font-semibold text-gray-700">
-              Monitor drink orders and mark drinks ready for pickup.
+              Scan QR codes at cleaning stations to complete your checklist.
             </p>
           </div>
           <Link
-            to="/barista/queue"
+            to="/team/scan-qr"
             className="w-full sm:w-auto rounded-xl bg-amber-500 px-6 py-3 text-sm font-bold text-white shadow-md transition-all duration-200 hover:bg-amber-600 hover:shadow-lg text-center"
           >
-            Open drink queue
+            Open QR scanner
           </Link>
         </div>
       </div>

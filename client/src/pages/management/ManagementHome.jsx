@@ -402,6 +402,16 @@ function SettingsTab({ token }) {
           >
             {saveMutation.isPending ? 'Saving changes...' : 'Save settings'}
           </button>
+          <p className="mt-3 text-xs text-gray-600">
+            Need QR codes for on-site checklists?{' '}
+            <a
+              href="/management/qr"
+              className="font-semibold text-amber-600 hover:text-amber-700 underline-offset-2 hover:underline"
+            >
+              Open the QR generator
+            </a>{' '}
+            to create QR codes that staff can scan at their stations.
+          </p>
         </div>
       </form>
     </section>

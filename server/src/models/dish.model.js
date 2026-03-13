@@ -14,6 +14,12 @@ const dishSchema = new mongoose.Schema(
       default: 'KITCHEN',
     },
     price: { type: Number, required: true },
+    // Simple inventory tracking for this item
+    stockQuantity: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true },

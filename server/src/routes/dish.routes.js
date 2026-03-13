@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { authenticate, requireRole } from '../middleware/auth.middleware.js';
 import { USER_ROLES } from '../models/user.model.js';
-import { listDishes, createDish } from '../controllers/dish.controller.js';
+import { listDishes, createDish, updateDish } from '../controllers/dish.controller.js';
 
 const router = Router();
 
@@ -14,6 +14,7 @@ router.get(
     USER_ROLES.CHEF,
     USER_ROLES.KITCHEN_MANAGER,
     USER_ROLES.RESTAURANT_MANAGER,
+    USER_ROLES.INVENTORY_MANAGER,
   ),
   listDishes,
 );
@@ -21,8 +22,23 @@ router.get(
 router.post(
   '/',
   authenticate,
-  requireRole(USER_ROLES.KITCHEN_MANAGER, USER_ROLES.RESTAURANT_MANAGER),
+  requireRole(
+    USER_ROLES.KITCHEN_MANAGER,
+    USER_ROLES.RESTAURANT_MANAGER,
+    USER_ROLES.INVENTORY_MANAGER,
+  ),
   createDish,
+);
+
+router.patch(
+  '/:id',
+  authenticate,
+  requireRole(
+    USER_ROLES.KITCHEN_MANAGER,
+    USER_ROLES.RESTAURANT_MANAGER,
+    USER_ROLES.INVENTORY_MANAGER,
+  ),
+  updateDish,
 );
 
 export default router;

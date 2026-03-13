@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../hooks/useAuth.js';
 import { fetchKitchenQueue, updateOrderStatus } from '../../services/ordersApi.js';
@@ -7,6 +7,8 @@ function KitchenTrackerPage() {
   const { token, restaurant } = useAuth();
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState('PENDING');
+  const audioRef = useRef(null);
+  const previousPendingCountRef = useRef(0);
 
   const queueQuery = useQuery({
     queryKey: ['kitchenQueue'],
@@ -14,6 +16,24 @@ function KitchenTrackerPage() {
     enabled: Boolean(token),
     refetchInterval: 4000,
   });
+
+  useEffect(() => {
+    if (!queueQuery.data || queueQuery.isLoading) return;
+
+    const currentPending = (queueQuery.data || []).filter(
+      (o) => o.status === 'PENDING',
+    ).length;
+
+    if (currentPending > previousPendingCountRef.current) {
+      const audio = audioRef.current;
+      if (audio) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      }
+    }
+
+    previousPendingCountRef.current = currentPending;
+  }, [queueQuery.data, queueQuery.isLoading]);
 
   const statusMutation = useMutation({
     mutationFn: ({ orderId, status }) =>
@@ -37,6 +57,12 @@ function KitchenTrackerPage() {
 
   return (
     <section className="space-y-6">
+      <audio
+        ref={audioRef}
+        src="/sound/notfication.mp3"
+        preload="auto"
+        className="hidden"
+      />
       <header className="space-y-2">
         <div className="flex items-center gap-2">
           <div className="h-1.5 w-8 sm:w-10 rounded-full bg-amber-500"></div>

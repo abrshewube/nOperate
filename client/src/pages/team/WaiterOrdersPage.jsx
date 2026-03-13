@@ -12,6 +12,8 @@ import { ORDER_CHANNEL } from '../../constants/orderChannel.js';
 function WaiterOrdersPage() {
   const { token, restaurant } = useAuth();
   const queryClient = useQueryClient();
+  const audioRef = useRef(null);
+  const previousReadyCountRef = useRef(0);
 
   const [form, setForm] = useState({
     tableNumber: '',
@@ -35,6 +37,23 @@ function WaiterOrdersPage() {
     enabled: Boolean(token),
     refetchInterval: 5000,
   });
+
+  useEffect(() => {
+    if (!ordersQuery.data || ordersQuery.isLoading) return;
+
+    const orders = ordersQuery.data || [];
+    const readyCount = orders.filter((o) => o.status === 'READY').length;
+
+    if (readyCount > previousReadyCountRef.current) {
+      const audio = audioRef.current;
+      if (audio) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      }
+    }
+
+    previousReadyCountRef.current = readyCount;
+  }, [ordersQuery.data, ordersQuery.isLoading]);
 
   const createMutation = useMutation({
     mutationFn: (payload) => createOrder(token, payload),
@@ -82,6 +101,12 @@ function WaiterOrdersPage() {
 
   return (
     <section className="space-y-6">
+      <audio
+        ref={audioRef}
+        src="/sound/notfication.mp3"
+        preload="auto"
+        className="hidden"
+      />
       <header className="space-y-2">
         <div className="flex items-center gap-2">
           <div className="h-1.5 w-8 sm:w-10 rounded-full bg-amber-500"></div>

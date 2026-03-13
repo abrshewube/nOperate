@@ -1,3 +1,4 @@
+import { useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../hooks/useAuth.js';
 import { fetchBarQueue, updateOrderStatus } from '../../services/ordersApi.js';
@@ -5,6 +6,8 @@ import { fetchBarQueue, updateOrderStatus } from '../../services/ordersApi.js';
 function BaristaQueuePage() {
   const { token, restaurant } = useAuth();
   const queryClient = useQueryClient();
+  const audioRef = useRef(null);
+  const previousCountRef = useRef(0);
 
   const queueQuery = useQuery({
     queryKey: ['barQueue'],
@@ -12,6 +15,22 @@ function BaristaQueuePage() {
     enabled: Boolean(token),
     refetchInterval: 4000,
   });
+
+  useEffect(() => {
+    if (!queueQuery.data || queueQuery.isLoading) return;
+
+    const currentCount = (queueQuery.data || []).length;
+
+    if (currentCount > previousCountRef.current) {
+      const audio = audioRef.current;
+      if (audio) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      }
+    }
+
+    previousCountRef.current = currentCount;
+  }, [queueQuery.data, queueQuery.isLoading]);
 
   const statusMutation = useMutation({
     mutationFn: ({ orderId, status }) =>
@@ -23,6 +42,12 @@ function BaristaQueuePage() {
 
   return (
     <section className="space-y-6">
+      <audio
+        ref={audioRef}
+        src="/sound/notfication.mp3"
+        preload="auto"
+        className="hidden"
+      />
       <header className="space-y-2">
         <div className="flex items-center gap-2">
           <div className="h-1.5 w-8 sm:w-10 rounded-full bg-amber-500"></div>

@@ -1,6 +1,24 @@
 import { startOfDay, endOfDay } from 'date-fns';
 import { Task, TASK_STATUS } from '../models/task.model.js';
+import { Restaurant } from '../models/restaurant.model.js';
 import { generateDailyTasksFromTemplates } from './taskTemplate.controller.js';
+
+// Haversine distance between two coordinates in meters
+function distanceInMeters(lat1, lon1, lat2, lon2) {
+  const toRad = (val) => (val * Math.PI) / 180;
+  const R = 6371000;
+
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) *
+      Math.cos(toRad(lat2)) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
 
 // GET /api/tasks/my?date=YYYY-MM-DD
 export async function listMyTasks(req, res) {
@@ -35,8 +53,8 @@ export async function listMyTasks(req, res) {
   }
 }
 
-// PATCH /api/tasks/:id/complete
-export async function completeTask(req, res) {
+// GET /api/tasks/:id - details for a single task (for current user)
+export async function getMyTaskById(req, res) {
   try {
     const { restaurantId, id: userId } = req.user;
     const { id } = req.params;
@@ -49,6 +67,75 @@ export async function completeTask(req, res) {
 
     if (!task) {
       return res.status(404).json({ message: 'Task not found' });
+    }
+
+    return res.json({
+      id: task.id,
+      title: task.title,
+      description: task.description,
+      category: task.category,
+      requiresQrScan: task.requiresQrScan,
+      status: task.status,
+      completedAt: task.completedAt,
+    });
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('Get task by id error', err);
+    return res.status(500).json({ message: 'Internal server error' });
+  }
+}
+
+// PATCH /api/tasks/:id/complete
+export async function completeTask(req, res) {
+  try {
+    const { restaurantId, id: userId } = req.user;
+    const { id } = req.params;
+    const { latitude, longitude } = req.body || {};
+
+    const task = await Task.findOne({
+      _id: id,
+      restaurant: restaurantId,
+      assignedTo: userId,
+    });
+
+    if (!task) {
+      return res.status(404).json({ message: 'Task not found' });
+    }
+
+    // If this task is configured for QR/on-site verification, enforce location
+    if (task.requiresQrScan) {
+      const restaurant = await Restaurant.findById(restaurantId);
+
+      const hasGeofence =
+        restaurant &&
+        restaurant.geofenceEnabled &&
+        restaurant.geofenceCenter &&
+        typeof restaurant.geofenceCenter.lat === 'number' &&
+        typeof restaurant.geofenceCenter.lng === 'number' &&
+        restaurant.geofenceRadiusMeters > 0;
+
+      if (hasGeofence) {
+        if (latitude == null || longitude == null) {
+          return res.status(403).json({
+            message:
+              'Location required to complete this checklist item. Please allow location access and scan the QR code again on-site.',
+          });
+        }
+
+        const dist = distanceInMeters(
+          Number(latitude),
+          Number(longitude),
+          restaurant.geofenceCenter.lat,
+          restaurant.geofenceCenter.lng,
+        );
+
+        if (Number.isNaN(dist) || dist > restaurant.geofenceRadiusMeters) {
+          return res.status(403).json({
+            message:
+              'You are outside the allowed area to complete this checklist item. Please move closer to the restaurant and try again.',
+          });
+        }
+      }
     }
 
     task.status = TASK_STATUS.COMPLETED;

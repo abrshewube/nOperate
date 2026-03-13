@@ -38,7 +38,7 @@ export async function listTemplates(req, res) {
 export async function createTemplate(req, res) {
   try {
     const { restaurantId, id: userId } = req.user;
-    const { title, description, category, assignedToRole } = req.body;
+    const { title, description, category, assignedToRole, requiresQrScan } = req.body;
 
     if (!title || !category || !assignedToRole) {
       return res.status(400).json({
@@ -52,6 +52,7 @@ export async function createTemplate(req, res) {
       description,
       category,
       assignedToRole,
+      requiresQrScan: Boolean(requiresQrScan),
       createdBy: userId,
     });
 
@@ -71,7 +72,7 @@ export async function updateTemplate(req, res) {
   try {
     const { restaurantId } = req.user;
     const { id } = req.params;
-    const { title, description, category, assignedToRole, isActive } = req.body;
+    const { title, description, category, assignedToRole, isActive, requiresQrScan } = req.body;
 
     const template = await TaskTemplate.findOne({
       _id: id,
@@ -86,6 +87,7 @@ export async function updateTemplate(req, res) {
     if (description !== undefined) template.description = description;
     if (category !== undefined) template.category = category;
     if (assignedToRole !== undefined) template.assignedToRole = assignedToRole;
+    if (requiresQrScan !== undefined) template.requiresQrScan = Boolean(requiresQrScan);
     if (isActive !== undefined) template.isActive = isActive;
 
     await template.save();
@@ -172,6 +174,7 @@ export async function generateDailyTasksFromTemplates(restaurantId, targetDate) 
           title: template.title,
           description: template.description,
           category: template.category,
+          requiresQrScan: Boolean(template.requiresQrScan),
           status: TASK_STATUS.PENDING,
           scheduledFor: targetDate,
           createdBy: template.createdBy,

@@ -7,10 +7,14 @@ import TeamHome from './pages/team/TeamHome.jsx';
 import DailyOperationsPage from './pages/team/DailyOperationsPage.jsx';
 import ManagementHome from './pages/management/ManagementHome.jsx';
 import StaffAttendanceInsightsPage from './pages/management/StaffAttendanceInsightsPage.jsx';
+import QrGeneratorPage from './pages/management/QrGeneratorPage.jsx';
 import ExecutiveHome from './pages/executive/ExecutiveHome.jsx';
 import WaiterOrdersPage from './pages/team/WaiterOrdersPage.jsx';
 import KitchenTrackerPage from './pages/kitchen/KitchenTrackerPage.jsx';
 import BaristaQueuePage from './pages/barista/BaristaQueuePage.jsx';
+import InventoryHome from './pages/inventory/InventoryHome.jsx';
+import QrTaskCompletePage from './pages/qr/QrTaskCompletePage.jsx';
+import QrScanPage from './pages/team/QrScanPage.jsx';
 import NotFound from './pages/system/NotFound.jsx';
 import ProtectedRoute from './components/auth/ProtectedRoute.jsx';
 import { USER_ROLES } from './constants/roles.js';
@@ -73,6 +77,25 @@ function App() {
         }
       />
       <Route
+        path="/team/scan-qr"
+        element={
+          <AppLayout>
+            <ProtectedRoute
+              allowedRoles={[
+                USER_ROLES.WAITER,
+                USER_ROLES.BARISTA,
+                USER_ROLES.CHEF,
+                USER_ROLES.CLEANER,
+                USER_ROLES.KITCHEN_MANAGER,
+                USER_ROLES.INVENTORY_MANAGER,
+              ]}
+            >
+              <QrScanPage />
+            </ProtectedRoute>
+          </AppLayout>
+        }
+      />
+      <Route
         path="/management"
         element={
           <AppLayout>
@@ -106,6 +129,39 @@ function App() {
               ]}
             >
               <StaffAttendanceInsightsPage />
+            </ProtectedRoute>
+          </AppLayout>
+        }
+      />
+      <Route
+        path="/management/qr"
+        element={
+          <AppLayout>
+            <ProtectedRoute
+              allowedRoles={[
+                USER_ROLES.RESTAURANT_OWNER,
+                USER_ROLES.EXECUTIVE,
+                USER_ROLES.RESTAURANT_MANAGER,
+                USER_ROLES.SUPERVISOR,
+              ]}
+            >
+              <QrGeneratorPage />
+            </ProtectedRoute>
+          </AppLayout>
+        }
+      />
+      <Route
+        path="/inventory"
+        element={
+          <AppLayout>
+            <ProtectedRoute
+              allowedRoles={[
+                USER_ROLES.INVENTORY_MANAGER,
+                USER_ROLES.RESTAURANT_MANAGER,
+                USER_ROLES.EXECUTIVE,
+              ]}
+            >
+              <InventoryHome />
             </ProtectedRoute>
           </AppLayout>
         }
@@ -153,6 +209,30 @@ function App() {
           <AppLayout>
             <ProtectedRoute allowedRoles={[USER_ROLES.BARISTA]}>
               <BaristaQueuePage />
+            </ProtectedRoute>
+          </AppLayout>
+        }
+      />
+      <Route
+        path="/qr/task/:taskId"
+        element={
+          <AppLayout>
+            {/* Any authenticated staff can complete a QR-linked task */}
+            <ProtectedRoute
+              allowedRoles={[
+                USER_ROLES.WAITER,
+                USER_ROLES.BARISTA,
+                USER_ROLES.CHEF,
+                USER_ROLES.CLEANER,
+                USER_ROLES.KITCHEN_MANAGER,
+                USER_ROLES.INVENTORY_MANAGER,
+                USER_ROLES.RESTAURANT_MANAGER,
+                USER_ROLES.SUPERVISOR,
+                USER_ROLES.RESTAURANT_OWNER,
+                USER_ROLES.EXECUTIVE,
+              ]}
+            >
+              <QrTaskCompletePage />
             </ProtectedRoute>
           </AppLayout>
         }

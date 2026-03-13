@@ -21,10 +21,12 @@ function AppLayout({ children }) {
     if (
       user.role === 'RESTAURANT_MANAGER' ||
       user.role === 'SUPERVISOR' ||
-      user.role === 'KITCHEN_MANAGER' ||
-      user.role === 'INVENTORY_MANAGER'
+      user.role === 'KITCHEN_MANAGER'
     ) {
       return '/management';
+    }
+    if (user.role === 'INVENTORY_MANAGER') {
+      return '/inventory';
     }
     return '/team';
   })();

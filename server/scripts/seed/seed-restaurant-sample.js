@@ -266,36 +266,41 @@ async function run() {
 
       if (createdBy) {
         const cleanerTemplates = [
-          // Opening (5)
+          // Opening (5) - mark a couple as QR-verified items
           {
             title: 'Sweep and mop all guest areas',
             description:
               'Ensure floors in dining, bar, and hallway areas are clean and dry before opening.',
             category: TASK_CATEGORIES.OPENING,
+            requiresQrScan: true,
           },
           {
             title: 'Sanitize all door handles and touchpoints',
             description:
               'Wipe and sanitize handles, rails, POS counters, and other high-touch surfaces.',
             category: TASK_CATEGORIES.OPENING,
+            requiresQrScan: true,
           },
           {
             title: 'Check and restock restroom supplies',
             description:
               'Refill tissue, soap, paper towels, and air fresheners in all restrooms.',
             category: TASK_CATEGORIES.OPENING,
+            requiresQrScan: false,
           },
           {
             title: 'Inspect outdoor entrance and signage',
             description:
               'Remove any trash, wipe signage, and make sure entrance is welcoming.',
             category: TASK_CATEGORIES.OPENING,
+            requiresQrScan: false,
           },
           {
             title: 'Set up cleaning cart and materials',
             description:
               'Prepare mops, buckets, chemicals, and cloths so you are ready for service.',
             category: TASK_CATEGORIES.OPENING,
+            requiresQrScan: false,
           },
           // Closing (5)
           {
@@ -303,30 +308,35 @@ async function run() {
             description:
               'Scrub toilets, sinks, mirrors, and floors; empty bins and restock supplies.',
             category: TASK_CATEGORIES.CLOSING,
+            requiresQrScan: true,
           },
           {
             title: 'Final floor cleaning (dining & bar areas)',
             description:
               'Sweep and mop all guest areas, removing stains and spills before closing.',
             category: TASK_CATEGORIES.CLOSING,
+            requiresQrScan: false,
           },
           {
             title: 'Collect and dispose of all trash bags',
             description:
               'Replace liners in dining, bar, kitchen pass, and restroom bins.',
             category: TASK_CATEGORIES.CLOSING,
+            requiresQrScan: false,
           },
           {
             title: 'Wipe and sanitize tables and chairs',
             description:
               'Ensure all tables, chair backs, and armrests are clean and ready for next shift.',
             category: TASK_CATEGORIES.CLOSING,
+            requiresQrScan: false,
           },
           {
             title: 'Final inspection with supervisor',
             description:
               'Walk through all areas with supervisor/manager for final sign-off.',
             category: TASK_CATEGORIES.CLOSING,
+            requiresQrScan: true,
           },
         ];
 
@@ -337,6 +347,7 @@ async function run() {
             title: tpl.title,
             description: tpl.description,
             category: tpl.category,
+            requiresQrScan: Boolean(tpl.requiresQrScan),
             isActive: true,
             createdBy: createdBy.id,
           })),
@@ -344,6 +355,154 @@ async function run() {
 
         console.log(
           `Seeded ${cleanerTemplates.length} CLEANER task templates for daily checklists.`,
+        );
+      }
+    }
+
+    // Seed barista QR-enabled templates (one per segment) if none exist
+    const existingBaristaTemplates = await TaskTemplate.countDocuments({
+      restaurant: restaurant.id,
+      assignedToRole: USER_ROLES.BARISTA,
+    });
+
+    if (existingBaristaTemplates === 0) {
+      const baristaUser = await User.findOne({
+        restaurant: restaurant.id,
+        username: 'barista',
+      });
+
+      const createdByBarista =
+        baristaUser ||
+        (await User.findOne({
+          restaurant: restaurant.id,
+          role: USER_ROLES.RESTAURANT_MANAGER,
+        })) ||
+        (await User.findOne({
+          restaurant: restaurant.id,
+          role: USER_ROLES.RESTAURANT_OWNER,
+        }));
+
+      if (createdByBarista) {
+        const baristaTemplates = [
+          {
+            title: 'Prepare espresso machine and grinders',
+            description:
+              'Backflush, wipe, and test espresso machine; check grinders and beans at opening.',
+            category: TASK_CATEGORIES.OPENING,
+            requiresQrScan: true,
+          },
+          {
+            title: 'Midday bar station check',
+            description:
+              'Confirm milk, syrups, cups, and ice are stocked and bar is clean.',
+            category: TASK_CATEGORIES.MIDDAY,
+            requiresQrScan: true,
+          },
+          {
+            title: 'End-of-day machine cleaning',
+            description:
+              'Deep clean espresso machine, grinders, and milk jugs before closing.',
+            category: TASK_CATEGORIES.CLOSING,
+            requiresQrScan: true,
+          },
+          {
+            title: 'Handover notes for next shift',
+            description:
+              'Record bean levels, machine issues, and special requests for the next barista.',
+            category: TASK_CATEGORIES.HANDOVER,
+            requiresQrScan: true,
+          },
+        ];
+
+        await TaskTemplate.insertMany(
+          baristaTemplates.map((tpl) => ({
+            restaurant: restaurant.id,
+            assignedToRole: USER_ROLES.BARISTA,
+            title: tpl.title,
+            description: tpl.description,
+            category: tpl.category,
+            requiresQrScan: Boolean(tpl.requiresQrScan),
+            isActive: true,
+            createdBy: createdByBarista.id,
+          })),
+        );
+
+        console.log(
+          `Seeded ${baristaTemplates.length} BARISTA task templates with QR verification.`,
+        );
+      }
+    }
+
+    // Seed waiter QR-enabled templates (one per segment) if none exist
+    const existingWaiterTemplates = await TaskTemplate.countDocuments({
+      restaurant: restaurant.id,
+      assignedToRole: USER_ROLES.WAITER,
+    });
+
+    if (existingWaiterTemplates === 0) {
+      const waiterUser = await User.findOne({
+        restaurant: restaurant.id,
+        username: 'waiter',
+      });
+
+      const createdByWaiter =
+        waiterUser ||
+        (await User.findOne({
+          restaurant: restaurant.id,
+          role: USER_ROLES.SUPERVISOR,
+        })) ||
+        (await User.findOne({
+          restaurant: restaurant.id,
+          role: USER_ROLES.RESTAURANT_MANAGER,
+        }));
+
+      if (createdByWaiter) {
+        const waiterTemplates = [
+          {
+            title: 'Opening table readiness check',
+            description:
+              'Verify all assigned tables are set with menus, cutlery, and condiments.',
+            category: TASK_CATEGORIES.OPENING,
+            requiresQrScan: true,
+          },
+          {
+            title: 'Midday service station check',
+            description:
+              'Confirm POS, napkins, cutlery, and trays are stocked at service station.',
+            category: TASK_CATEGORIES.MIDDAY,
+            requiresQrScan: true,
+          },
+          {
+            title: 'Closing section reset',
+            description:
+              'Ensure tables are cleared, cleaned, and reset for the next shift.',
+            category: TASK_CATEGORIES.CLOSING,
+            requiresQrScan: true,
+          },
+          {
+            title: 'Handover notes for next waiter',
+            description:
+              'Leave notes about open tabs, VIP guests, or special instructions.',
+            category: TASK_CATEGORIES.HANDOVER,
+            requiresQrScan: true,
+          },
+        ];
+
+        await TaskTemplate.insertMany(
+          waiterTemplates.map((tpl) => ({
+            restaurant: restaurant.id,
+            assignedToRole: USER_ROLES.WAITER,
+            title: tpl.title,
+            description: tpl.description,
+            category: tpl.category,
+            requiresQrScan: Boolean(tpl.requiresQrScan),
+            isActive: true,
+            createdBy: createdByWaiter.id,
+          })),
+        );
+
+        console.log(
+          `Seeded ${waiterTemplates.length} WAITER task templates with QR verification.`,
         );
       }
     }

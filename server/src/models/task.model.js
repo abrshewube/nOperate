@@ -31,6 +31,11 @@ const taskSchema = new mongoose.Schema(
       enum: Object.values(TASK_CATEGORIES),
       required: true,
     },
+    // If true, this task is expected to be completed/verified via QR scan
+    requiresQrScan: {
+      type: Boolean,
+      default: false,
+    },
     status: {
       type: String,
       enum: Object.values(TASK_STATUS),
