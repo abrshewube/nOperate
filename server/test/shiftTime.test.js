@@ -7,3 +7,7 @@ test('parses a standard shift time', () => {
   assert.equal(parseTimeToMinutes('09:30'), 570);
 });
 
+test('accepts a single-digit hour', () => {
+  assert.equal(parseTimeToMinutes('7:05'), 425);
+});
+
