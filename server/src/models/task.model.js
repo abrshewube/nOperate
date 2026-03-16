@@ -36,6 +36,10 @@ const taskSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // Optional time (HH:mm) by which QR should be scanned for this task
+    qrDueTime: {
+      type: String,
+    },
     status: {
       type: String,
       enum: Object.values(TASK_STATUS),

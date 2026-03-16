@@ -15,6 +15,7 @@ import {
 } from 'recharts';
 import { useAuth } from '../../hooks/useAuth.js';
 import { fetchStaffAttendanceMetrics } from '../../services/attendanceMetricsApi.js';
+import { formatEthiopian, formatGregorian } from '../../utils/dateFormats.js';
 
 const COLORS = ['#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ef4444', '#06b6d4'];
 
@@ -426,7 +427,12 @@ function StaffAttendanceInsightsPage() {
                         <th key={d} className="px-1.5 sm:px-2 py-3 text-center text-xs font-bold text-gray-700 whitespace-nowrap border-l border-gray-200">
                           <div className="flex flex-col">
                             <span>{dayName}</span>
-                            <span className="text-gray-500 font-normal">{d.slice(5)}</span>
+                            <span className="text-gray-700 font-normal">
+                              {formatEthiopian(dateObj)}
+                            </span>
+                            <span className="text-gray-400 font-normal text-[10px]">
+                              {formatGregorian(dateObj)}
+                            </span>
                           </div>
                         </th>
                       );
@@ -462,7 +468,7 @@ function StaffAttendanceInsightsPage() {
                               <div className="flex items-center justify-center">
                                 <span 
                                   className="inline-flex items-center justify-center h-7 w-7 rounded-lg bg-green-100 text-green-700 font-bold text-sm shadow-sm"
-                                  title={`Present on ${d.date}`}
+                                  title={`Present on ${formatEthiopian(d.date)} (${formatGregorian(d.date)})`}
                                 >
                                   ✓
                                 </span>
@@ -471,7 +477,7 @@ function StaffAttendanceInsightsPage() {
                               <div className="flex items-center justify-center">
                                 <span 
                                   className="inline-flex items-center justify-center h-7 w-7 rounded-lg bg-red-100 text-red-600 font-bold text-sm shadow-sm"
-                                  title={`Absent on ${d.date}`}
+                                  title={`Absent on ${formatEthiopian(d.date)} (${formatGregorian(d.date)})`}
                                 >
                                   ✗
                                 </span>

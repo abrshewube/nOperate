@@ -53,6 +53,65 @@ export async function listMyTasks(req, res) {
   }
 }
 
+// GET /api/tasks/management - list tasks for a given role/category (today), for QR setup
+export async function listTasksForRole(req, res) {
+  try {
+    const { restaurantId } = req.user;
+    const { role, category, date } = req.query;
+
+    const targetDate = date ? new Date(date) : new Date();
+    const from = startOfDay(targetDate);
+    const to = endOfDay(targetDate);
+
+    const userQuery = {
+      restaurant: restaurantId,
+      isActive: true,
+    };
+    if (role) {
+      userQuery.role = role;
+    }
+
+    const users = await User.find(userQuery).select('id fullName role');
+    const userIds = users.map((u) => u.id);
+
+    const taskQuery = {
+      restaurant: restaurantId,
+      assignedTo: { $in: userIds },
+      scheduledFor: { $gte: from, $lte: to },
+      requiresQrScan: true,
+    };
+
+    if (category) {
+      taskQuery.category = category;
+    }
+
+    const tasks = await Task.find(taskQuery)
+      .sort({ category: 1, title: 1 })
+      .select('title description category qrDueTime assignedTo');
+
+    const userById = new Map(users.map((u) => [String(u.id), u]));
+
+    const items = tasks.map((t) => {
+      const assignee = userById.get(String(t.assignedTo));
+      return {
+        id: t.id,
+        title: t.title,
+        description: t.description,
+        category: t.category,
+        qrDueTime: t.qrDueTime,
+        assigneeName: assignee?.fullName || null,
+        assigneeRole: assignee?.role || null,
+      };
+    });
+
+    return res.json({ items });
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('List tasks for role error', err);
+    return res.status(500).json({ message: 'Internal server error' });
+  }
+}
+
 // GET /api/tasks/:id - details for a single task (for current user)
 export async function getMyTaskById(req, res) {
   try {

@@ -38,7 +38,8 @@ export async function listTemplates(req, res) {
 export async function createTemplate(req, res) {
   try {
     const { restaurantId, id: userId } = req.user;
-    const { title, description, category, assignedToRole, requiresQrScan } = req.body;
+    const { title, description, category, assignedToRole, requiresQrScan, qrDueTime } =
+      req.body;
 
     if (!title || !category || !assignedToRole) {
       return res.status(400).json({
@@ -53,6 +54,7 @@ export async function createTemplate(req, res) {
       category,
       assignedToRole,
       requiresQrScan: Boolean(requiresQrScan),
+      qrDueTime: typeof qrDueTime === 'string' ? qrDueTime : undefined,
       createdBy: userId,
     });
 
@@ -72,7 +74,15 @@ export async function updateTemplate(req, res) {
   try {
     const { restaurantId } = req.user;
     const { id } = req.params;
-    const { title, description, category, assignedToRole, isActive, requiresQrScan } = req.body;
+    const {
+      title,
+      description,
+      category,
+      assignedToRole,
+      isActive,
+      requiresQrScan,
+      qrDueTime,
+    } = req.body;
 
     const template = await TaskTemplate.findOne({
       _id: id,
@@ -88,6 +98,9 @@ export async function updateTemplate(req, res) {
     if (category !== undefined) template.category = category;
     if (assignedToRole !== undefined) template.assignedToRole = assignedToRole;
     if (requiresQrScan !== undefined) template.requiresQrScan = Boolean(requiresQrScan);
+    if (qrDueTime !== undefined) {
+      template.qrDueTime = typeof qrDueTime === 'string' ? qrDueTime : undefined;
+    }
     if (isActive !== undefined) template.isActive = isActive;
 
     await template.save();
@@ -175,6 +188,7 @@ export async function generateDailyTasksFromTemplates(restaurantId, targetDate) 
           description: template.description,
           category: template.category,
           requiresQrScan: Boolean(template.requiresQrScan),
+          qrDueTime: template.qrDueTime,
           status: TASK_STATUS.PENDING,
           scheduledFor: targetDate,
           createdBy: template.createdBy,

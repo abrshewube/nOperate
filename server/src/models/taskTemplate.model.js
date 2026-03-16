@@ -25,6 +25,10 @@ const taskTemplateSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // Optional time (HH:mm) by which the QR should be scanned (used for performance analysis)
+    qrDueTime: {
+      type: String,
+    },
     isActive: {
       type: Boolean,
       default: true,

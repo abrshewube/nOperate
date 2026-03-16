@@ -21,6 +21,10 @@ const incidentSchema = new mongoose.Schema(
       enum: ['low', 'medium', 'high'],
       default: 'low',
     },
+    // Optional top-level role this incident is being escalated/reported to
+    reportedToRole: {
+      type: String,
+    },
   },
   { timestamps: true },
 );

@@ -13,6 +13,7 @@ import orderRoutes from './routes/order.routes.js';
 import metricsRoutes from './routes/metrics.routes.js';
 import executiveRoutes from './routes/executive.routes.js';
 import dishRoutes from './routes/dish.routes.js';
+import inventoryRoutes from './routes/inventory.routes.js';
 import taskTemplateRoutes from './routes/taskTemplate.routes.js';
 
 async function bootstrap() {
@@ -44,6 +45,7 @@ async function bootstrap() {
   app.use('/api/metrics', metricsRoutes);
   app.use('/api/executive', executiveRoutes);
   app.use('/api/dishes', dishRoutes);
+  app.use('/api/inventory-items', inventoryRoutes);
 
   app.listen(ENV.PORT, () => {
     // eslint-disable-next-line no-console

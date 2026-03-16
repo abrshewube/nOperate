@@ -20,6 +20,12 @@ const dishSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    // Free-text unit (e.g. 'kg', 'litre', 'bottle', 'plate')
+    unit: {
+      type: String,
+      default: 'unit',
+      trim: true,
+    },
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true },

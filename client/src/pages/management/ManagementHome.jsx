@@ -955,12 +955,17 @@ function CreateTemplateForm({ category, createMutation }) {
     title: '',
     description: '',
     assignedToRole: USER_ROLES.WAITER,
+    requiresQrScan: false,
+    qrDueTime: '',
   });
   const [error, setError] = useState(null);
 
   const handleChange = (event) => {
-    const { name, value } = event.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = event.target;
+    setForm((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+    }));
     setError(null);
   };
 
@@ -977,10 +982,18 @@ function CreateTemplateForm({ category, createMutation }) {
         description: form.description,
         category,
         assignedToRole: form.assignedToRole,
+        requiresQrScan: form.requiresQrScan,
+        qrDueTime: form.requiresQrScan ? form.qrDueTime || null : null,
       },
       {
         onSuccess: () => {
-          setForm({ title: '', description: '', assignedToRole: USER_ROLES.WAITER });
+          setForm({
+            title: '',
+            description: '',
+            assignedToRole: USER_ROLES.WAITER,
+            requiresQrScan: false,
+            qrDueTime: '',
+          });
         },
         onError: (mutationError) => {
           const message =
@@ -1033,6 +1046,33 @@ function CreateTemplateForm({ category, createMutation }) {
           <option value={USER_ROLES.CLEANER}>Cleaner / Janitor</option>
           <option value={USER_ROLES.KITCHEN_MANAGER}>Kitchen Manager</option>
         </select>
+      </div>
+
+        <div className="space-y-2.5">
+          <label className="flex items-center gap-2 text-sm font-bold text-gray-900 uppercase tracking-wide">
+            <input
+              type="checkbox"
+              name="requiresQrScan"
+              checked={form.requiresQrScan}
+              onChange={handleChange}
+              className="h-4 w-4 rounded border-gray-300 text-amber-500 focus:ring-amber-500"
+            />
+            Requires QR scan on-site
+          </label>
+          {form.requiresQrScan && (
+            <div className="space-y-1.5">
+              <label className="block text-left text-xs font-semibold text-gray-700">
+                Optional time to be scanned (HH:MM)
+              </label>
+              <input
+                type="time"
+                name="qrDueTime"
+                value={form.qrDueTime}
+                onChange={handleChange}
+                className="w-full rounded-xl border-2 border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 shadow-sm"
+              />
+            </div>
+          )}
       </div>
 
         {error && (
@@ -1127,6 +1167,8 @@ function TemplateItem({ template, updateMutation, deleteMutation }) {
     description: template.description || '',
     assignedToRole: template.assignedToRole,
     isActive: template.isActive,
+    requiresQrScan: template.requiresQrScan || false,
+    qrDueTime: template.qrDueTime || '',
   });
 
   const handleChange = (event) => {
@@ -1185,7 +1227,7 @@ function TemplateItem({ template, updateMutation, deleteMutation }) {
           <option value={USER_ROLES.CLEANER}>Cleaner</option>
           <option value={USER_ROLES.KITCHEN_MANAGER}>Kitchen Manager</option>
         </select>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-2">
           <label className="flex items-center gap-2 text-sm font-semibold text-gray-900 cursor-pointer">
             <input
               name="isActive"
@@ -1196,6 +1238,30 @@ function TemplateItem({ template, updateMutation, deleteMutation }) {
             />
             Active
           </label>
+          <label className="flex items-center gap-2 text-sm font-semibold text-gray-900 cursor-pointer">
+            <input
+              name="requiresQrScan"
+              type="checkbox"
+              checked={form.requiresQrScan}
+              onChange={handleChange}
+              className="h-5 w-5 rounded border-gray-300 bg-white text-amber-500 focus:ring-2 focus:ring-amber-500/20"
+            />
+            Requires QR scan on-site
+          </label>
+          {form.requiresQrScan && (
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-gray-700">
+                Optional time to be scanned (HH:MM)
+              </label>
+              <input
+                type="time"
+                name="qrDueTime"
+                value={form.qrDueTime}
+                onChange={handleChange}
+                className="w-full rounded-xl border-2 border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 shadow-sm"
+              />
+            </div>
+          )}
         </div>
         <div className="flex gap-3 pt-1">
           <button

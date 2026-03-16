@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../hooks/useAuth.js';
-import { fetchDishes, createDish, updateDish } from '../../services/dishesApi.js';
+import {
+  fetchDishes,
+  createDish,
+  updateDish,
+  adjustDishStockApi,
+} from '../../services/dishesApi.js';
 
 function InventoryHome() {
   const { user, restaurant, token } = useAuth();
@@ -9,9 +14,10 @@ function InventoryHome() {
   const [form, setForm] = useState({
     name: '',
     price: '',
-    channel: 'KITCHEN',
     stockQuantity: '',
+    unit: 'unit',
   });
+  const [stockAdjust, setStockAdjust] = useState({}); // per-dish temp amounts
 
   const dishesQuery = useQuery({
     queryKey: ['inventoryDishes'],
@@ -26,8 +32,8 @@ function InventoryHome() {
       setForm({
         name: '',
         price: '',
-        channel: 'KITCHEN',
         stockQuantity: '',
+        unit: 'unit',
       });
     },
   });
@@ -35,6 +41,13 @@ function InventoryHome() {
   const handleChange = (event) => {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleAdjustChange = (dishId, value) => {
+    setStockAdjust((prev) => ({
+      ...prev,
+      [dishId]: value,
+    }));
   };
 
   const handleSubmit = (event) => {
@@ -45,11 +58,24 @@ function InventoryHome() {
     const payload = {
       name: form.name,
       price: Number(form.price),
-      channel: form.channel,
       stockQuantity:
         form.stockQuantity === '' ? 0 : Number(form.stockQuantity),
+      unit: form.unit || 'unit',
     };
     createMutation.mutate(payload);
+  };
+
+  const handleAdjustStock = (dishId, direction) => {
+    const raw = stockAdjust[dishId];
+    const amount = Number(raw);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return;
+    }
+    const delta = direction === 'in' ? amount : -amount;
+    adjustDishStockApi(token, dishId, delta).then(() => {
+      setStockAdjust((prev) => ({ ...prev, [dishId]: '' }));
+      queryClient.invalidateQueries({ queryKey: ['inventoryDishes'] });
+    });
   };
 
   const dishes = dishesQuery.data || [];
@@ -129,53 +155,49 @@ function InventoryHome() {
             />
           </div>
 
-          <div className="grid gap-3 grid-cols-2">
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-gray-700">
-                Price
-              </label>
-              <input
-                name="price"
-                type="number"
-                min="0"
-                step="0.01"
-                className="w-full rounded-lg border-2 border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
-                placeholder="0.00"
-                value={form.price}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-gray-700">
-                Channel
-              </label>
-              <select
-                name="channel"
-                className="w-full rounded-lg border-2 border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
-                value={form.channel}
-                onChange={handleChange}
-              >
-                <option value="KITCHEN">Kitchen</option>
-                <option value="BAR">Bar</option>
-              </select>
-            </div>
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-gray-700">
+              Price
+            </label>
+            <input
+              name="price"
+              type="number"
+              min="0"
+              step="0.01"
+              className="w-full rounded-lg border-2 border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+              placeholder="0.00"
+              value={form.price}
+              onChange={handleChange}
+            />
           </div>
 
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-gray-700">
               Stock quantity
             </label>
-            <input
-              name="stockQuantity"
-              type="number"
-              min="0"
-              step="1"
-              className="w-full rounded-lg border-2 border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
-              placeholder="e.g. 24"
-              value={form.stockQuantity}
-              onChange={handleChange}
-            />
+            <div className="flex items-center gap-2">
+              <input
+                name="stockQuantity"
+                type="number"
+                min="0"
+                step="1"
+                className="w-full rounded-lg border-2 border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+                placeholder="e.g. 24"
+                value={form.stockQuantity}
+                onChange={handleChange}
+              />
+              <input
+                name="unit"
+                type="text"
+                className="w-24 rounded-lg border-2 border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+                placeholder="unit"
+                value={form.unit}
+                onChange={handleChange}
+              />
+            </div>
+            <p className="text-[11px] text-gray-500">
+              Example units: kg, litre, bottle, plate, pack...
+            </p>
           </div>
 
           <button
@@ -234,13 +256,13 @@ function InventoryHome() {
                         Item
                       </th>
                       <th className="py-2.5 px-4 font-semibold text-gray-600">
-                        Channel
-                      </th>
-                      <th className="py-2.5 px-4 font-semibold text-gray-600">
                         Price
                       </th>
                       <th className="py-2.5 pl-4 text-right font-semibold text-gray-600">
                         Stock
+                      </th>
+                      <th className="py-2.5 pl-4 text-right font-semibold text-gray-600">
+                        Stock In / Out
                       </th>
                     </tr>
                   </thead>
@@ -255,11 +277,7 @@ function InventoryHome() {
                             ID: {dish._id || dish.id}
                           </p>
                         </td>
-                        <td className="py-3 px-4">
-                          <span className="inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700">
-                            {dish.channel === 'BAR' ? 'Bar' : 'Kitchen'}
-                          </span>
-                        </td>
+                        {/* No channel column for pure inventory */}
                         <td className="py-3 px-4">
                           <span className="text-sm font-semibold text-gray-900">
                             {dish.price}
@@ -275,8 +293,45 @@ function InventoryHome() {
                                   : 'bg-green-50 text-green-700 border border-green-200'
                             }`}
                           >
-                            {dish.stockQuantity ?? 0} units
+                            {dish.stockQuantity ?? 0}{' '}
+                            {dish.unit || 'unit'}
                           </span>
+                        </td>
+                        <td className="py-3 pl-4 text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <input
+                              type="number"
+                              min="0"
+                              step="1"
+                              className="w-20 rounded-lg border-2 border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
+                              placeholder="+/-"
+                              value={stockAdjust[dish._id || dish.id] || ''}
+                              onChange={(e) =>
+                                handleAdjustChange(
+                                  dish._id || dish.id,
+                                  e.target.value,
+                                )
+                              }
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleAdjustStock(dish._id || dish.id, 'in')
+                              }
+                              className="rounded-lg bg-green-500 px-2 py-1 text-[11px] font-bold text-white shadow-sm hover:bg-green-600"
+                            >
+                              Stock in
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleAdjustStock(dish._id || dish.id, 'out')
+                              }
+                              className="rounded-lg bg-red-500 px-2 py-1 text-[11px] font-bold text-white shadow-sm hover:bg-red-600"
+                            >
+                              Stock out
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}

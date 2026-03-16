@@ -10,6 +10,7 @@ import {
   fetchMyAttendance,
   fetchMyTasks,
 } from '../../services/mutualApi.js';
+import { formatEthiopian, formatGregorian } from '../../utils/dateFormats.js';
 
 function TeamHome() {
   const { user, restaurant, token } = useAuth();
@@ -284,46 +285,74 @@ function DailyTasksTab({ tasksQuery, token }) {
         </header>
 
         <div className="space-y-2 sm:space-y-3">
-          {tasks.map((task) => (
-            <button
-              key={task._id || task.id}
-              type="button"
-              onClick={() =>
-                !task.completedAt && completeMutation.mutate(task._id || task.id)
-              }
-              disabled={!!task.completedAt || completeMutation.isPending}
-              className={`group/item relative w-full rounded-xl border-2 p-4 sm:p-5 text-left transition-all duration-200 ${
-                task.completedAt
-                  ? 'border-green-200 bg-green-50'
-                  : 'border-gray-200 bg-gray-50 hover:border-amber-400 hover:bg-amber-50/30 cursor-pointer shadow-sm hover:shadow-md'
-              } ${completeMutation.isPending ? 'opacity-50 cursor-wait' : ''}`}
-            >
-              <div className="flex items-start justify-between gap-3 sm:gap-4">
-                <div className="flex-1 min-w-0">
-                  <p className={`font-bold text-sm sm:text-base ${
-                    task.completedAt ? 'text-green-700' : 'text-gray-900'
-                  }`}>
-                    {task.title}
-                  </p>
-                  {task.description && (
-                    <p className={`mt-1.5 sm:mt-2 text-xs sm:text-sm leading-relaxed font-medium ${
-                      task.completedAt ? 'text-green-600' : 'text-gray-600'
-                    }`}>
-                      {task.description}
+          {tasks.map((task) => {
+            const isQr = task.requiresQrScan;
+            const isCompleted = Boolean(task.completedAt);
+            return (
+              <div
+                key={task._id || task.id}
+                className={`group/item relative w-full rounded-xl border-2 p-4 sm:p-5 text-left transition-all duration-200 ${
+                  isCompleted
+                    ? 'border-green-200 bg-green-50'
+                    : 'border-gray-200 bg-gray-50 hover:border-amber-400 hover:bg-amber-50/30 shadow-sm hover:shadow-md'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3 sm:gap-4">
+                  <div className="flex-1 min-w-0">
+                    <p
+                      className={`font-bold text-sm sm:text-base ${
+                        isCompleted ? 'text-green-700' : 'text-gray-900'
+                      }`}
+                    >
+                      {task.title}
                     </p>
-                  )}
-                </div>
-                <div className="text-right flex-shrink-0">
-                  <p className="text-xs text-gray-500 mb-1 sm:mb-2 font-medium">{task.category}</p>
-                  <p className={`text-xs font-bold ${
-                    task.completedAt ? 'text-green-600' : 'text-gray-500'
-                  }`}>
-                    {task.completedAt ? '✓ Completed' : 'Tap to complete'}
-                  </p>
+                    {task.description && (
+                      <p
+                        className={`mt-1.5 sm:mt-2 text-xs sm:text-sm leading-relaxed font-medium ${
+                          isCompleted ? 'text-green-600' : 'text-gray-600'
+                        }`}
+                      >
+                        {task.description}
+                      </p>
+                    )}
+                    {isQr && (
+                      <p className="mt-1 text-[11px] text-amber-700 font-semibold flex items-center gap-1">
+                        <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-amber-100 text-amber-700">
+                          📷
+                        </span>
+                        Requires QR scan at station
+                      </p>
+                    )}
+                  </div>
+                  <div className="text-right flex-shrink-0 flex flex-col items-end gap-1">
+                    <p className="text-xs text-gray-500 mb-0.5 sm:mb-1 font-medium">
+                      {task.category}
+                    </p>
+                    {!isQr && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          !isCompleted && completeMutation.mutate(task._id || task.id)
+                        }
+                        disabled={isCompleted || completeMutation.isPending}
+                        className="text-xs font-bold text-gray-500 hover:text-amber-700 disabled:text-green-600"
+                      >
+                        {isCompleted ? '✓ Completed' : 'Tap to complete'}
+                      </button>
+                    )}
+                    {isQr && (
+                      <Link
+                        to="/team/scan-qr"
+                        className="inline-flex items-center gap-1 rounded-lg border-2 border-amber-500 bg-white px-2 py-1 text-[11px] font-semibold text-amber-700 hover:bg-amber-50"
+                      >
+                        <span>Open camera</span>
+                      </Link>
+                    )}
+                  </div>
                 </div>
               </div>
-            </button>
-          ))}
+            );
+          })}
 
           {tasks.length === 0 && (
             <div className="rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-8 sm:p-12 text-center">
@@ -438,8 +467,11 @@ function AttendanceTab({ attendanceQuery, token }) {
                   key={record._id || record.id}
                   className="rounded-xl border-2 border-gray-200 bg-gray-50 p-4 transition-all duration-200 hover:border-amber-300 hover:bg-amber-50/30 hover:shadow-sm"
                 >
-                  <p className="text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wide">
-                    {new Date(record.shiftDate).toLocaleDateString()}
+                  <p className="text-xs font-semibold text-gray-500 mb-1 uppercase tracking-wide">
+                    {formatEthiopian(record.shiftDate)}
+                  </p>
+                  <p className="text-[10px] text-gray-400 mb-1">
+                    {formatGregorian(record.shiftDate)}
                   </p>
                   <div className="flex items-center gap-4 text-sm">
                     <div>
@@ -543,6 +575,24 @@ function IncidentTab({ token }) {
                 onChange={handleChange}
                 placeholder="e.g. Safety, Customer issue"
               />
+            </div>
+
+            <div className="space-y-2.5">
+              <label className="block text-sm font-bold text-gray-900 uppercase tracking-wide">
+                Report To (role)
+              </label>
+              <select
+                name="reportedToRole"
+                value={form.reportedToRole || ''}
+                onChange={handleChange}
+                className="w-full rounded-xl border-2 border-gray-300 bg-white px-5 py-4 text-base font-medium text-gray-900 outline-none transition-all duration-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 shadow-sm"
+              >
+                <option value="">Default (management decides)</option>
+                <option value="SUPERVISOR">Supervisor</option>
+                <option value="RESTAURANT_MANAGER">Restaurant Manager</option>
+                <option value="RESTAURANT_OWNER">Restaurant Owner</option>
+                <option value="EXECUTIVE">Executive</option>
+              </select>
             </div>
 
             <div className="space-y-2.5">

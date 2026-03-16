@@ -1,7 +1,12 @@
 import { Router } from 'express';
 import { authenticate, requireRole } from '../middleware/auth.middleware.js';
 import { USER_ROLES } from '../models/user.model.js';
-import { listDishes, createDish, updateDish } from '../controllers/dish.controller.js';
+import {
+  listDishes,
+  createDish,
+  updateDish,
+  adjustDishStock,
+} from '../controllers/dish.controller.js';
 
 const router = Router();
 
@@ -39,6 +44,17 @@ router.patch(
     USER_ROLES.INVENTORY_MANAGER,
   ),
   updateDish,
+);
+
+router.patch(
+  '/:id/adjust-stock',
+  authenticate,
+  requireRole(
+    USER_ROLES.INVENTORY_MANAGER,
+    USER_ROLES.KITCHEN_MANAGER,
+    USER_ROLES.RESTAURANT_MANAGER,
+  ),
+  adjustDishStock,
 );
 
 export default router;
