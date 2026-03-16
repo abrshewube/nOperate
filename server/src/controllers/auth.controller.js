@@ -36,10 +36,9 @@ function distanceInMeters(lat1, lon1, lat2, lon2) {
 // One-time endpoint to create a restaurant + owner account
 export async function bootstrapRestaurant(req, res) {
   try {
-    const { restaurantName, restaurantCode, ownerName, ownerUsername, password } =
-      req.body || {};
+    const { restaurantName, restaurantCode, ownerName, ownerPin } = req.body || {};
 
-    if (!restaurantName || !restaurantCode || !ownerName || !ownerUsername || !password) {
+    if (!restaurantName || !restaurantCode || !ownerName || !ownerPin) {
       return res.status(400).json({ message: 'Missing required fields' });
     }
 
@@ -50,24 +49,16 @@ export async function bootstrapRestaurant(req, res) {
       return res.status(409).json({ message: 'Restaurant code already exists' });
     }
 
-    const existingUser = await User.findOne({
-      username: ownerUsername.toLowerCase(),
-    });
-    if (existingUser) {
-      return res.status(409).json({ message: 'Username already taken' });
-    }
-
     const restaurant = await Restaurant.create({
       name: restaurantName,
       code: restaurantCode,
     });
 
-    const passwordHash = await User.hashPassword(password);
+    const pinHash = await User.hashPin(ownerPin);
     const owner = await User.create({
       restaurant: restaurant.id,
       fullName: ownerName,
-      username: ownerUsername.toLowerCase(),
-      passwordHash,
+      pinHash,
       role: USER_ROLES.RESTAURANT_OWNER,
     });
 
@@ -84,7 +75,6 @@ export async function bootstrapRestaurant(req, res) {
         id: owner.id,
         fullName: owner.fullName,
         role: owner.role,
-        username: owner.username,
       },
     });
   } catch (err) {
@@ -97,14 +87,8 @@ export async function bootstrapRestaurant(req, res) {
 // POST /api/auth/login
 export async function login(req, res) {
   try {
-    const {
-      restaurantCode,
-      username,
-      password,
-      latitude,
-      longitude,
-    } = req.body || {};
-    if (!restaurantCode || !username || !password) {
+    const { restaurantCode, role, pin, latitude, longitude } = req.body || {};
+    if (!restaurantCode || !role || !pin) {
       return res.status(400).json({ message: 'Missing credentials' });
     }
 
@@ -115,17 +99,24 @@ export async function login(req, res) {
       return res.status(404).json({ message: 'Restaurant not found' });
     }
 
-    const user = await User.findOne({
+    const candidates = await User.find({
       restaurant: restaurant.id,
-      username: username.toLowerCase(),
+      role,
+      isActive: true,
     });
 
-    if (!user || !user.isActive) {
-      return res.status(401).json({ message: 'Invalid credentials' });
+    let user = null;
+    // eslint-disable-next-line no-restricted-syntax
+    for (const candidate of candidates) {
+      // eslint-disable-next-line no-await-in-loop
+      const isMatch = await candidate.comparePin(pin);
+      if (isMatch) {
+        user = candidate;
+        break;
+      }
     }
 
-    const isMatch = await user.comparePassword(password);
-    if (!isMatch) {
+    if (!user) {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
@@ -177,7 +168,6 @@ export async function login(req, res) {
         id: user.id,
         fullName: user.fullName,
         role: user.role,
-        username: user.username,
         branchName: user.branchName,
       },
     });
@@ -194,9 +184,9 @@ export async function createUser(req, res) {
   try {
     const { id: requesterId, role: requesterRole, restaurantId } = req.user;
 
-    const { fullName, username, password, role, branchName } = req.body || {};
+    const { fullName, pin, role, branchName } = req.body || {};
 
-    if (!fullName || !username || !password || !role) {
+    if (!fullName || !pin || !role) {
       return res.status(400).json({ message: 'Missing required fields' });
     }
 
@@ -212,21 +202,13 @@ export async function createUser(req, res) {
       return res.status(403).json({ message: 'Insufficient permissions' });
     }
 
-    const usernameTaken = await User.findOne({
-      username: username.toLowerCase(),
-    });
-    if (usernameTaken) {
-      return res.status(409).json({ message: 'Username already taken' });
-    }
-
-    const passwordHash = await User.hashPassword(password);
+    const pinHash = await User.hashPin(pin);
 
     const user = await User.create({
       restaurant: restaurantId,
       branchName,
       fullName,
-      username: username.toLowerCase(),
-      passwordHash,
+      pinHash,
       role,
       createdBy: requesterId,
     });
@@ -234,7 +216,6 @@ export async function createUser(req, res) {
     return res.status(201).json({
       id: user.id,
       fullName: user.fullName,
-      username: user.username,
       role: user.role,
       branchName: user.branchName,
     });
@@ -267,7 +248,6 @@ export async function me(req, res) {
         id: user.id,
         fullName: user.fullName,
         role: user.role,
-        username: user.username,
         branchName: user.branchName,
       },
     });

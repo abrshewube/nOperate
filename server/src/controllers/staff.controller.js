@@ -9,7 +9,7 @@ export async function listStaff(req, res) {
       restaurant: restaurantId,
     })
       .sort({ createdAt: -1 })
-      .select('fullName username role branchName isActive createdAt');
+      .select('fullName role branchName isActive createdAt');
 
     return res.json({ items: staff });
   } catch (err) {
@@ -28,7 +28,7 @@ export async function getStaffMember(req, res) {
     const user = await User.findOne({
       _id: id,
       restaurant: restaurantId,
-    }).select('fullName username role branchName isActive createdAt');
+    }).select('fullName role branchName isActive createdAt');
 
     if (!user) {
       return res.status(404).json({ message: 'Staff member not found' });
@@ -43,11 +43,12 @@ export async function getStaffMember(req, res) {
 }
 
 // PATCH /api/staff/:id
+// Also supports optional PIN updates by privileged roles.
 export async function updateStaffMember(req, res) {
   try {
     const { restaurantId } = req.user;
     const { id } = req.params;
-    const { fullName, role, branchName, isActive } = req.body || {};
+    const { fullName, role, branchName, isActive, pin } = req.body || {};
 
     const user = await User.findOne({
       _id: id,
@@ -65,12 +66,15 @@ export async function updateStaffMember(req, res) {
     }
     if (typeof isActive === 'boolean') user.isActive = isActive;
 
+    if (typeof pin === 'string' && pin.trim() !== '') {
+      user.pinHash = await User.hashPin(pin);
+    }
+
     await user.save();
 
     return res.json({
       id: user.id,
       fullName: user.fullName,
-      username: user.username,
       role: user.role,
       branchName: user.branchName,
       isActive: user.isActive,

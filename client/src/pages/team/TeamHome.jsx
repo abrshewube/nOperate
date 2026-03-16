@@ -57,6 +57,13 @@ function TeamHome() {
         >
           Attendance
         </TabButton>
+        <TabButton
+          id="performance"
+          activeTab={activeTab}
+          onChange={setActiveTab}
+        >
+          Performance
+        </TabButton>
         <TabButton id="incidents" activeTab={activeTab} onChange={setActiveTab}>
           Incident Report
         </TabButton>
@@ -80,6 +87,9 @@ function TeamHome() {
         <AttendanceTab attendanceQuery={attendanceQuery} token={token} />
       )}
       {activeTab === 'incidents' && <IncidentTab token={token} />}
+      {activeTab === 'performance' && (
+        <PerformanceTab tasksQuery={tasksQuery} attendanceQuery={attendanceQuery} />
+      )}
     </section>
   );
 }
@@ -345,7 +355,11 @@ function AttendanceTab({ attendanceQuery, token }) {
     },
   });
 
-  const latest = attendanceQuery.data?.[0];
+  const records = attendanceQuery.data || [];
+  const todayKey = new Date().toDateString();
+  const todayRecord = records.find(
+    (r) => new Date(r.shiftDate).toDateString() === todayKey,
+  );
 
   return (
     <div className="grid gap-4 sm:gap-6 md:grid-cols-[1.2fr,1.4fr]">
@@ -361,8 +375,8 @@ function AttendanceTab({ attendanceQuery, token }) {
           <div className="rounded-xl border-2 border-gray-200 bg-gray-50 p-4 sm:p-5">
             <p className="text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wide">Status</p>
             <p className="text-base sm:text-lg font-bold text-gray-900">
-              {latest?.checkInAt
-                ? latest?.checkOutAt
+              {todayRecord?.checkInAt
+                ? todayRecord?.checkOutAt
                   ? 'Shift completed'
                   : 'Checked in'
                 : 'Not checked in'}
@@ -373,7 +387,7 @@ function AttendanceTab({ attendanceQuery, token }) {
             <button
               type="button"
               onClick={() => checkInMutation.mutate()}
-              disabled={checkInMutation.isPending || latest?.checkInAt}
+              disabled={checkInMutation.isPending || todayRecord?.checkInAt}
               className="flex-1 rounded-xl bg-amber-500 px-4 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-white shadow-md transition-all duration-200 hover:bg-amber-600 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
             >
               {checkInMutation.isPending ? 'Checking in...' : 'Check in'}
@@ -382,7 +396,9 @@ function AttendanceTab({ attendanceQuery, token }) {
               type="button"
               onClick={() => checkOutMutation.mutate()}
               disabled={
-                checkOutMutation.isPending || !latest?.checkInAt || latest?.checkOutAt
+                checkOutMutation.isPending ||
+                !todayRecord?.checkInAt ||
+                todayRecord?.checkOutAt
               }
               className="flex-1 rounded-xl bg-gray-700 px-4 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-white shadow-md transition-all duration-200 hover:bg-gray-800 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -606,6 +622,97 @@ function IncidentTab({ token }) {
             </button>
           </form>
         </div>
+      </div>
+    </section>
+  );
+}
+
+function PerformanceTab({ tasksQuery, attendanceQuery }) {
+  const tasks = tasksQuery.data || [];
+  const attendance = attendanceQuery.data || [];
+
+  const totalTasks = tasks.length;
+  const completedTasks = tasks.filter((t) => t.completedAt).length;
+  const taskCompletionRate =
+    totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+  const totalDays = attendance.length;
+  const presentDays = attendance.filter((r) => r.checkInAt).length;
+  const lateDays = attendance.filter((r) => r.wasLate).length;
+  const totalLateMinutes = attendance.reduce(
+    (sum, r) => sum + (r.lateMinutes || 0),
+    0,
+  );
+  const avgLateMinutes =
+    lateDays > 0 ? Math.round(totalLateMinutes / lateDays) : 0;
+
+  return (
+    <section className="grid gap-4 sm:gap-6 md:grid-cols-2">
+      <div className="rounded-3xl border-2 border-gray-200 bg-white p-5 sm:p-6 shadow-lg space-y-4">
+        <header>
+          <h2 className="text-lg sm:text-xl font-bold text-gray-900">
+            Task Performance (Today)
+          </h2>
+          <p className="mt-1 text-xs sm:text-sm text-gray-600">
+            How many of your assigned tasks you&apos;ve completed today.
+          </p>
+        </header>
+
+        <div className="flex items-baseline gap-3">
+          <p className="text-3xl sm:text-4xl font-bold text-amber-600">
+            {taskCompletionRate}%
+          </p>
+          <p className="text-xs sm:text-sm text-gray-600">
+            {completedTasks} of {totalTasks} tasks completed
+          </p>
+        </div>
+
+        <div className="w-full h-3 rounded-full bg-gray-100 overflow-hidden">
+          <div
+            className="h-full rounded-full bg-amber-500 transition-all duration-300"
+            style={{ width: `${taskCompletionRate}%` }}
+          />
+        </div>
+      </div>
+
+      <div className="rounded-3xl border-2 border-gray-200 bg-white p-5 sm:p-6 shadow-lg space-y-4">
+        <header>
+          <h2 className="text-lg sm:text-xl font-bold text-gray-900">
+            Attendance Performance (Last 30 days)
+          </h2>
+          <p className="mt-1 text-xs sm:text-sm text-gray-600">
+            Presence, lateness, and punctuality over your recent shifts.
+          </p>
+        </header>
+
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          <div className="rounded-2xl border border-gray-200 bg-gray-50 p-3 sm:p-4">
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+              Days Present
+            </p>
+            <p className="mt-1 text-2xl font-bold text-gray-900">
+              {presentDays}
+              <span className="ml-1 text-xs text-gray-500">/ {totalDays}</span>
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-gray-200 bg-gray-50 p-3 sm:p-4">
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+              Days Late
+            </p>
+            <p className="mt-1 text-2xl font-bold text-amber-600">{lateDays}</p>
+            {lateDays > 0 && (
+              <p className="text-xs text-gray-600 mt-0.5">
+                Avg {avgLateMinutes} min late
+              </p>
+            )}
+          </div>
+        </div>
+
+        <p className="text-xs sm:text-sm text-gray-600">
+          Tip: Aim to reduce late days and complete all assigned tasks each day
+          to keep your performance high.
+        </p>
       </div>
     </section>
   );

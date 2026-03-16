@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { USER_ROLES } from './user.model.js';
 
 const restaurantSchema = new mongoose.Schema(
   {
@@ -27,6 +28,15 @@ const restaurantSchema = new mongoose.Schema(
       {
         name: { type: String, required: true },
         location: String,
+      },
+    ],
+    // Optional planned shift times per role (used for late/absence calculations)
+    roleShiftSettings: [
+      {
+        role: { type: String, enum: Object.values(USER_ROLES), required: true },
+        // Times stored as "HH:mm" in local restaurant time (e.g. "09:00")
+        checkInTime: { type: String }, // planned start time
+        checkOutTime: { type: String }, // planned end time
       },
     ],
     isActive: { type: Boolean, default: true },

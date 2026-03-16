@@ -23,58 +23,48 @@ async function run() {
     const usersToSeed = [
       {
         fullName: 'Network Executive',
-        username: 'executive',
         role: USER_ROLES.EXECUTIVE,
       },
       {
         fullName: 'Restaurant Owner',
-        username: 'owner',
         role: USER_ROLES.RESTAURANT_OWNER,
       },
       {
         fullName: 'Restaurant Manager',
-        username: 'manager',
         role: USER_ROLES.RESTAURANT_MANAGER,
       },
       {
         fullName: 'Floor Supervisor',
-        username: 'supervisor',
         role: USER_ROLES.SUPERVISOR,
       },
       {
         fullName: 'Kitchen Manager',
-        username: 'kitchen.manager',
         role: USER_ROLES.KITCHEN_MANAGER,
       },
       {
         fullName: 'Inventory Manager',
-        username: 'inventory.manager',
         role: USER_ROLES.INVENTORY_MANAGER,
       },
       {
         fullName: 'Senior Waiter',
-        username: 'waiter',
         role: USER_ROLES.WAITER,
       },
       {
         fullName: 'Head Barista',
-        username: 'barista',
         role: USER_ROLES.BARISTA,
       },
       {
         fullName: 'Head Chef',
-        username: 'chef',
         role: USER_ROLES.CHEF,
       },
       {
         fullName: 'Cleaning Staff',
-        username: 'cleaner',
         role: USER_ROLES.CLEANER,
       },
     ];
 
-    const password = 'Password123!'; // demo only
-    const passwordHash = await User.hashPassword(password);
+    const pin = '1234'; // demo only
+    const pinHash = await User.hashPin(pin);
 
     const userResults = [];
 
@@ -83,7 +73,7 @@ async function run() {
       // eslint-disable-next-line no-await-in-loop
       let user = await User.findOne({
         restaurant: restaurant.id,
-        username: u.username,
+        role: u.role,
       });
 
       if (!user) {
@@ -91,14 +81,37 @@ async function run() {
         user = await User.create({
           restaurant: restaurant.id,
           fullName: u.fullName,
-          username: u.username,
-          passwordHash,
+          pinHash,
           role: u.role,
           isActive: true,
         });
-        userResults.push({ username: user.username, created: true });
+        userResults.push({
+          fullName: user.fullName,
+          role: user.role,
+          created: true,
+          pinUpdated: true,
+        });
       } else {
-        userResults.push({ username: user.username, created: false });
+        // Backfill PIN for legacy users that don't yet have a pinHash
+        if (!user.pinHash) {
+          // eslint-disable-next-line no-await-in-loop
+          user.pinHash = pinHash;
+          // eslint-disable-next-line no-await-in-loop
+          await user.save();
+          userResults.push({
+            fullName: user.fullName,
+            role: user.role,
+            created: false,
+            pinUpdated: true,
+          });
+        } else {
+          userResults.push({
+            fullName: user.fullName,
+            role: user.role,
+            created: false,
+            pinUpdated: false,
+          });
+        }
       }
     }
 
@@ -194,7 +207,7 @@ async function run() {
     console.table(userResults);
     // eslint-disable-next-line no-console
     console.log(
-      'Demo login details — restaurantCode: BOLE-ATLAS, password: Password123!',
+      'Demo login details — restaurantCode: BOLE-ATLAS, select role (e.g. WAITER) and use PIN: 1234',
     );
 
     if (taskResults.length > 0) {
@@ -250,7 +263,7 @@ async function run() {
     if (existingCleanerTemplates === 0) {
       const cleanerUser = await User.findOne({
         restaurant: restaurant.id,
-        username: 'cleaner',
+        role: USER_ROLES.CLEANER,
       });
 
       const createdBy =
@@ -368,7 +381,7 @@ async function run() {
     if (existingBaristaTemplates === 0) {
       const baristaUser = await User.findOne({
         restaurant: restaurant.id,
-        username: 'barista',
+        role: USER_ROLES.BARISTA,
       });
 
       const createdByBarista =
@@ -442,7 +455,7 @@ async function run() {
     if (existingWaiterTemplates === 0) {
       const waiterUser = await User.findOne({
         restaurant: restaurant.id,
-        username: 'waiter',
+        role: USER_ROLES.WAITER,
       });
 
       const createdByWaiter =

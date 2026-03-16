@@ -23,8 +23,8 @@ const userSchema = new mongoose.Schema(
     },
     branchName: { type: String },
     fullName: { type: String, required: true },
-    username: { type: String, required: true, unique: true, lowercase: true },
-    passwordHash: { type: String, required: true },
+    // Hashed numeric PIN used for authentication instead of username/password
+    pinHash: { type: String, required: true },
     role: {
       type: String,
       enum: Object.values(USER_ROLES),
@@ -36,13 +36,15 @@ const userSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-userSchema.methods.comparePassword = function comparePassword(plainPassword) {
-  return bcrypt.compare(plainPassword, this.passwordHash);
+userSchema.methods.comparePin = function comparePin(plainPin) {
+  // Gracefully handle legacy users that may not yet have a pinHash
+  if (!this.pinHash) return false;
+  return bcrypt.compare(plainPin, this.pinHash);
 };
 
-userSchema.statics.hashPassword = async function hashPassword(plainPassword) {
+userSchema.statics.hashPin = async function hashPin(plainPin) {
   const salt = await bcrypt.genSalt(10);
-  return bcrypt.hash(plainPassword, salt);
+  return bcrypt.hash(plainPin, salt);
 };
 
 export const User = mongoose.model('User', userSchema);

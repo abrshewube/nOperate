@@ -38,6 +38,23 @@ export async function updateGeofenceSettings(token, payload) {
   return res.data;
 }
 
+export async function fetchShiftSettings(token) {
+  const res = await apiClient.get(
+    '/restaurants/me/shift-settings',
+    getAuthHeaders(token),
+  );
+  return res.data;
+}
+
+export async function updateShiftSettings(token, payload) {
+  const res = await apiClient.put(
+    '/restaurants/me/shift-settings',
+    payload,
+    getAuthHeaders(token),
+  );
+  return res.data;
+}
+
 export async function createStaffMember(token, payload) {
   const res = await apiClient.post(
     '/auth/create-user',
