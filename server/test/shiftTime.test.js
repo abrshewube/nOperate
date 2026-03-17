@@ -11,3 +11,7 @@ test('accepts a single-digit hour', () => {
   assert.equal(parseTimeToMinutes('7:05'), 425);
 });
 
+test('rejects values without a separator', () => {
+  assert.equal(parseTimeToMinutes('0930'), null);
+});
+
