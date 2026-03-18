@@ -15,3 +15,8 @@ test('rejects values without a separator', () => {
   assert.equal(parseTimeToMinutes('0930'), null);
 });
 
+test('rejects hours outside the clock range', () => {
+  assert.equal(parseTimeToMinutes('24:00'), null);
+  assert.equal(parseTimeToMinutes('-1:00'), null);
+});
+
