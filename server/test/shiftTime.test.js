@@ -20,3 +20,8 @@ test('rejects hours outside the clock range', () => {
   assert.equal(parseTimeToMinutes('-1:00'), null);
 });
 
+test('rejects minutes outside the clock range', () => {
+  assert.equal(parseTimeToMinutes('09:60'), null);
+  assert.equal(parseTimeToMinutes('09:-1'), null);
+});
+
