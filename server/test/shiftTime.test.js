@@ -25,3 +25,9 @@ test('rejects minutes outside the clock range', () => {
   assert.equal(parseTimeToMinutes('09:-1'), null);
 });
 
+test('allows omitted shift overrides', () => {
+  assert.equal(isValidShiftTimeOrEmpty(null), true);
+  assert.equal(isValidShiftTimeOrEmpty(undefined), true);
+  assert.equal(isValidShiftTimeOrEmpty(''), true);
+});
+
