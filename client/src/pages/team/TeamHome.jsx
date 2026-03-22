@@ -5,7 +5,6 @@ import { useAuth } from '../../hooks/useAuth.js';
 import {
   checkIn,
   checkOut,
-  completeMyTask,
   createIncidentReport,
   fetchMyAttendance,
   fetchMyTasks,
@@ -14,7 +13,7 @@ import { formatEthiopian, formatGregorian } from '../../utils/dateFormats.js';
 
 function TeamHome() {
   const { user, restaurant, token } = useAuth();
-  const [activeTab, setActiveTab] = useState('tasks');
+  const [activeTab, setActiveTab] = useState('attendance');
 
   const tasksQuery = useQuery({
     queryKey: ['myTasks'],
@@ -28,29 +27,63 @@ function TeamHome() {
     enabled: Boolean(token),
   });
 
+  const totalTasks = tasksQuery.data?.length || 0;
+  const completedTasks =
+    tasksQuery.data?.filter((t) => t.completedAt).length || 0;
+
+  const totalDays = attendanceQuery.data?.length || 0;
+  const presentDays =
+    attendanceQuery.data?.filter((r) => r.checkInAt).length || 0;
+
   return (
     <section className="space-y-4 sm:space-y-6 lg:space-y-8">
-      <header className="space-y-1.5 sm:space-y-2">
-        <div className="flex items-center gap-2">
-          <div className="h-1.5 w-8 sm:w-10 rounded-full bg-amber-500"></div>
-          <p className="text-xs font-bold uppercase tracking-wider text-gray-600">
-            Team Member View
-          </p>
+      <header className="rounded-3xl border border-transparent bg-gradient-to-r from-amber-50 via-white to-amber-50 px-4 py-5 sm:px-6 sm:py-6 shadow-sm">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1.5 sm:space-y-2">
+            <div className="flex items-center gap-2">
+              <div className="h-1.5 w-8 sm:w-10 rounded-full bg-amber-500" />
+              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gray-600">
+                Team workspace
+              </p>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
+              {user?.fullName || 'Team member'}
+            </h1>
+            <p className="text-xs sm:text-sm text-gray-700">
+              {restaurant?.name}{' '}
+              <span className="text-gray-500">
+                • {user?.role?.replace('_', ' ')}
+              </span>
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 min-w-[220px] sm:min-w-[260px]">
+            <div className="rounded-2xl border border-amber-100 bg-amber-50 px-3 py-2.5 sm:px-4 sm:py-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-amber-700">
+                Today&apos;s tasks
+              </p>
+              <p className="mt-1 text-lg sm:text-2xl font-bold text-amber-700">
+                {completedTasks}/{totalTasks}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-gray-200 bg-white px-3 py-2.5 sm:px-4 sm:py-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                Recent shifts
+              </p>
+              <p className="mt-1 text-lg sm:text-2xl font-bold text-gray-900">
+                {presentDays}
+                <span className="ml-1 text-[11px] font-medium text-gray-500">
+                  / {totalDays}
+                </span>
+              </p>
+            </div>
+          </div>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
-          Welcome back, {user?.fullName}
-        </h1>
-        <p className="text-sm sm:text-base text-gray-700">
-          {restaurant?.name} • <span className="text-gray-600">{user?.role?.replace('_', ' ')}</span>
-        </p>
       </header>
 
       <QuickLinksBar role={user?.role} />
 
-      <nav className="flex flex-wrap gap-1 rounded-2xl bg-gray-100 p-1.5 border border-gray-200 shadow-sm">
-        <TabButton id="tasks" activeTab={activeTab} onChange={setActiveTab}>
-          Daily Tasks
-        </TabButton>
+      <nav className="flex flex-wrap gap-1 rounded-2xl bg-gradient-to-r from-amber-50 via-white to-amber-50 p-1.5 border border-amber-100 shadow-sm backdrop-blur">
         <TabButton
           id="attendance"
           activeTab={activeTab}
@@ -81,9 +114,6 @@ function TeamHome() {
         </TabButton>
       </nav>
 
-      {activeTab === 'tasks' && (
-        <DailyTasksTab tasksQuery={tasksQuery} token={token} />
-      )}
       {activeTab === 'attendance' && (
         <AttendanceTab attendanceQuery={attendanceQuery} token={token} />
       )}
@@ -100,7 +130,7 @@ function QuickLinksBar({ role }) {
 
   if (role === 'WAITER') {
     return (
-      <div className="rounded-3xl border-2 border-gray-200 bg-white px-4 py-4 sm:px-6 sm:py-5 shadow-lg">
+      <div className="rounded-3xl border border-gray-200 bg-white/95 px-4 py-4 sm:px-6 sm:py-5 shadow-[0_18px_45px_rgba(15,23,42,0.12)] backdrop-blur">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-amber-100">
@@ -125,7 +155,7 @@ function QuickLinksBar({ role }) {
 
   if (role === 'CHEF' || role === 'KITCHEN_MANAGER') {
     return (
-      <div className="rounded-3xl border-2 border-gray-200 bg-white px-4 py-4 sm:px-6 sm:py-5 shadow-lg">
+      <div className="rounded-3xl border border-gray-200 bg-white/95 px-4 py-4 sm:px-6 sm:py-5 shadow-[0_18px_45px_rgba(15,23,42,0.12)] backdrop-blur">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-amber-100">
@@ -150,7 +180,7 @@ function QuickLinksBar({ role }) {
 
   if (role === 'BARISTA') {
     return (
-      <div className="rounded-3xl border-2 border-gray-200 bg-white px-4 py-4 sm:px-6 sm:py-5 shadow-lg">
+      <div className="rounded-3xl border border-gray-200 bg-white/95 px-4 py-4 sm:px-6 sm:py-5 shadow-[0_18px_45px_rgba(15,23,42,0.12)] backdrop-blur">
         <div className="flex flex-col gap-3 sm:gap-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-3">
@@ -196,7 +226,7 @@ function QuickLinksBar({ role }) {
 
   if (role === 'CLEANER') {
     return (
-      <div className="rounded-3xl border-2 border-gray-200 bg-white px-4 py-4 sm:px-6 sm:py-5 shadow-lg">
+      <div className="rounded-3xl border border-gray-200 bg-white/95 px-4 py-4 sm:px-6 sm:py-5 shadow-[0_18px_45px_rgba(15,23,42,0.12)] backdrop-blur">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-amber-100">
@@ -228,10 +258,10 @@ function TabButton({ id, activeTab, onChange, children }) {
     <button
       type="button"
       onClick={() => onChange(id)}
-      className={`relative rounded-xl px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all duration-200 flex-1 sm:flex-initial ${
+      className={`relative flex-1 sm:flex-initial rounded-xl px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all duration-200 ${
         isActive
-          ? 'bg-white text-amber-600 shadow-md'
-          : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
+          ? 'bg-white text-amber-700 shadow-md shadow-amber-100 border border-amber-300'
+          : 'text-gray-600 hover:text-gray-900 hover:bg-white/70 border border-transparent'
       }`}
     >
       {children}
@@ -239,133 +269,7 @@ function TabButton({ id, activeTab, onChange, children }) {
   );
 }
 
-function DailyTasksTab({ tasksQuery, token }) {
-  const queryClient = useQueryClient();
-
-  const completeMutation = useMutation({
-    mutationFn: (taskId) => completeMyTask(token, taskId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['myTasks'] });
-    },
-  });
-
-  if (tasksQuery.isLoading) {
-    return (
-      <div className="rounded-3xl border-2 border-gray-200 bg-white p-4 sm:p-8 shadow-lg">
-        <p className="text-sm text-gray-600">Loading today&apos;s tasks...</p>
-      </div>
-    );
-  }
-
-  if (tasksQuery.isError) {
-    return (
-      <div className="rounded-3xl border-2 border-red-200 bg-red-50 p-4 sm:p-8 shadow-lg">
-        <p className="text-sm font-medium text-red-800">
-          Could not load tasks. Please try again.
-        </p>
-      </div>
-    );
-  }
-
-  const tasks = tasksQuery.data || [];
-
-  return (
-    <section className="rounded-3xl border-2 border-gray-200 bg-white p-4 sm:p-6 lg:p-8 shadow-lg">
-      <div className="relative">
-        <header className="mb-4 sm:mb-6 flex items-center justify-between gap-2">
-          <div>
-            <h2 className="text-lg sm:text-xl font-bold text-gray-900">Today&apos;s Tasks</h2>
-            <p className="mt-1 text-xs sm:text-sm text-gray-600">
-              Opening, midday, closing, and handover checklists.
-            </p>
-          </div>
-          <span className="rounded-full bg-amber-100 px-3 sm:px-4 py-1 sm:py-1.5 text-xs font-bold text-amber-700 border border-amber-200">
-            {tasks.length}
-          </span>
-        </header>
-
-        <div className="space-y-2 sm:space-y-3">
-          {tasks.map((task) => {
-            const isQr = task.requiresQrScan;
-            const isCompleted = Boolean(task.completedAt);
-            return (
-              <div
-                key={task._id || task.id}
-                className={`group/item relative w-full rounded-xl border-2 p-4 sm:p-5 text-left transition-all duration-200 ${
-                  isCompleted
-                    ? 'border-green-200 bg-green-50'
-                    : 'border-gray-200 bg-gray-50 hover:border-amber-400 hover:bg-amber-50/30 shadow-sm hover:shadow-md'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3 sm:gap-4">
-                  <div className="flex-1 min-w-0">
-                    <p
-                      className={`font-bold text-sm sm:text-base ${
-                        isCompleted ? 'text-green-700' : 'text-gray-900'
-                      }`}
-                    >
-                      {task.title}
-                    </p>
-                    {task.description && (
-                      <p
-                        className={`mt-1.5 sm:mt-2 text-xs sm:text-sm leading-relaxed font-medium ${
-                          isCompleted ? 'text-green-600' : 'text-gray-600'
-                        }`}
-                      >
-                        {task.description}
-                      </p>
-                    )}
-                    {isQr && (
-                      <p className="mt-1 text-[11px] text-amber-700 font-semibold flex items-center gap-1">
-                        <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-amber-100 text-amber-700">
-                          📷
-                        </span>
-                        Requires QR scan at station
-                      </p>
-                    )}
-                  </div>
-                  <div className="text-right flex-shrink-0 flex flex-col items-end gap-1">
-                    <p className="text-xs text-gray-500 mb-0.5 sm:mb-1 font-medium">
-                      {task.category}
-                    </p>
-                    {!isQr && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          !isCompleted && completeMutation.mutate(task._id || task.id)
-                        }
-                        disabled={isCompleted || completeMutation.isPending}
-                        className="text-xs font-bold text-gray-500 hover:text-amber-700 disabled:text-green-600"
-                      >
-                        {isCompleted ? '✓ Completed' : 'Tap to complete'}
-                      </button>
-                    )}
-                    {isQr && (
-                      <Link
-                        to="/team/scan-qr"
-                        className="inline-flex items-center gap-1 rounded-lg border-2 border-amber-500 bg-white px-2 py-1 text-[11px] font-semibold text-amber-700 hover:bg-amber-50"
-                      >
-                        <span>Open camera</span>
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-
-          {tasks.length === 0 && (
-            <div className="rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-8 sm:p-12 text-center">
-              <p className="text-sm text-gray-500">
-                No tasks assigned for today.
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
+// DailyTasksTab was removed in favour of the richer Daily Operations screen.
 
 function AttendanceTab({ attendanceQuery, token }) {
   const queryClient = useQueryClient();
@@ -392,7 +296,7 @@ function AttendanceTab({ attendanceQuery, token }) {
 
   return (
     <div className="grid gap-4 sm:gap-6 md:grid-cols-[1.2fr,1.4fr]">
-      <section className="rounded-3xl border-2 border-gray-200 bg-white p-4 sm:p-6 shadow-lg">
+      <section className="rounded-3xl border border-gray-200 bg-white/95 p-4 sm:p-6 shadow-[0_18px_45px_rgba(15,23,42,0.12)] backdrop-blur">
         <div className="space-y-4 sm:space-y-5">
           <div>
             <h2 className="text-lg sm:text-xl font-bold text-gray-900">Today&apos;s Shift</h2>
@@ -437,7 +341,7 @@ function AttendanceTab({ attendanceQuery, token }) {
         </div>
       </section>
 
-      <section className="rounded-3xl border-2 border-gray-200 bg-white p-4 sm:p-6 shadow-lg">
+      <section className="rounded-3xl border border-gray-200 bg-white/95 p-4 sm:p-6 shadow-[0_18px_45px_rgba(15,23,42,0.12)] backdrop-blur">
         <div className="relative">
           <h2 className="mb-5 text-xl font-bold text-gray-900">
             Recent Attendance
@@ -554,7 +458,7 @@ function IncidentTab({ token }) {
   return (
     <section className="flex justify-center px-4 sm:px-6">
       <div className="w-full max-w-full sm:max-w-2xl md:max-w-3xl">
-        <div className="rounded-3xl border-2 border-gray-200 bg-white p-4 sm:p-6 lg:p-8 shadow-xl">
+        <div className="rounded-3xl border border-gray-200 bg-white/95 p-4 sm:p-6 lg:p-8 shadow-[0_22px_60px_rgba(15,23,42,0.16)] backdrop-blur">
           <div className="mb-6 sm:mb-8 text-center">
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Report an Incident</h2>
             <p className="text-sm sm:text-base text-gray-600">
@@ -698,7 +602,7 @@ function PerformanceTab({ tasksQuery, attendanceQuery }) {
 
   return (
     <section className="grid gap-4 sm:gap-6 md:grid-cols-2">
-      <div className="rounded-3xl border-2 border-gray-200 bg-white p-5 sm:p-6 shadow-lg space-y-4">
+      <div className="rounded-3xl border border-gray-200 bg-white/95 p-5 sm:p-6 shadow-[0_18px_45px_rgba(15,23,42,0.12)] space-y-4 backdrop-blur">
         <header>
           <h2 className="text-lg sm:text-xl font-bold text-gray-900">
             Task Performance (Today)
@@ -725,7 +629,7 @@ function PerformanceTab({ tasksQuery, attendanceQuery }) {
         </div>
       </div>
 
-      <div className="rounded-3xl border-2 border-gray-200 bg-white p-5 sm:p-6 shadow-lg space-y-4">
+      <div className="rounded-3xl border border-gray-200 bg-white/95 p-5 sm:p-6 shadow-[0_18px_45px_rgba(15,23,42,0.12)] space-y-4 backdrop-blur">
         <header>
           <h2 className="text-lg sm:text-xl font-bold text-gray-900">
             Attendance Performance (Last 30 days)

@@ -13,10 +13,7 @@ const router = Router();
 router.use(authenticate);
 
 router.get('/my', listMyTasks);
-router.get('/:id', getMyTaskById);
-router.patch('/:id/complete', completeTask);
-
-// Management endpoint: list tasks for a given role/category (for QR setup)
+// Must be before /:id so "management" is not parsed as task id
 router.get(
   '/management',
   requireRole(
@@ -28,6 +25,8 @@ router.get(
   ),
   listTasksForRole,
 );
+router.get('/:id', getMyTaskById);
+router.patch('/:id/complete', completeTask);
 
 export default router;
 

@@ -12,7 +12,12 @@ import ExecutiveHome from './pages/executive/ExecutiveHome.jsx';
 import WaiterOrdersPage from './pages/team/WaiterOrdersPage.jsx';
 import KitchenTrackerPage from './pages/kitchen/KitchenTrackerPage.jsx';
 import BaristaQueuePage from './pages/barista/BaristaQueuePage.jsx';
-import InventoryHome from './pages/inventory/InventoryHome.jsx';
+import InventoryLayout from './layouts/InventoryLayout.jsx';
+import InventoryDashboard from './pages/inventory/InventoryDashboard.jsx';
+import InventorySales from './pages/inventory/InventorySales.jsx';
+import InventoryMenuItems from './pages/inventory/InventoryMenuItems.jsx';
+import InventoryMaterials from './pages/inventory/InventoryMaterials.jsx';
+import InventoryUnits from './pages/inventory/InventoryUnits.jsx';
 import QrTaskCompletePage from './pages/qr/QrTaskCompletePage.jsx';
 import QrScanPage from './pages/team/QrScanPage.jsx';
 import NotFound from './pages/system/NotFound.jsx';
@@ -159,13 +164,20 @@ function App() {
                 USER_ROLES.INVENTORY_MANAGER,
                 USER_ROLES.RESTAURANT_MANAGER,
                 USER_ROLES.EXECUTIVE,
+                USER_ROLES.KITCHEN_MANAGER,
               ]}
             >
-              <InventoryHome />
+              <InventoryLayout />
             </ProtectedRoute>
           </AppLayout>
         }
-      />
+      >
+        <Route index element={<InventoryDashboard />} />
+        <Route path="sales" element={<InventorySales />} />
+        <Route path="menu" element={<InventoryMenuItems />} />
+        <Route path="materials" element={<InventoryMaterials />} />
+        <Route path="units" element={<InventoryUnits />} />
+      </Route>
       <Route
         path="/executive"
         element={

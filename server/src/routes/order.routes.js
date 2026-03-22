@@ -7,9 +7,21 @@ import {
   listKitchenQueue,
   listWaiterActiveOrders,
   updateOrderStatus,
+  getSalesAnalytics,
 } from '../controllers/order.controller.js';
 
 const router = Router();
+
+router.get(
+  '/analytics/sales',
+  authenticate,
+  requireRole(
+    USER_ROLES.INVENTORY_MANAGER,
+    USER_ROLES.KITCHEN_MANAGER,
+    USER_ROLES.RESTAURANT_MANAGER,
+  ),
+  getSalesAnalytics,
+);
 
 router.post(
   '/',

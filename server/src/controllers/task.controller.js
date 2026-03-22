@@ -1,6 +1,7 @@
 import { startOfDay, endOfDay } from 'date-fns';
 import { Task, TASK_STATUS } from '../models/task.model.js';
 import { Restaurant } from '../models/restaurant.model.js';
+import { User } from '../models/user.model.js';
 import { generateDailyTasksFromTemplates } from './taskTemplate.controller.js';
 
 // Haversine distance between two coordinates in meters

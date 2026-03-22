@@ -1,6 +1,58 @@
 import { Order, ORDER_CHANNEL, ORDER_STATUS } from '../models/order.model.js';
 import { Dish } from '../models/dish.model.js';
 
+// GET /api/orders/analytics/sales - items sold (served orders) for inventory dashboard
+export async function getSalesAnalytics(req, res) {
+  try {
+    const { restaurantId } = req.user;
+    const { from, to } = req.query;
+
+    const match = {
+      restaurant: restaurantId,
+      status: ORDER_STATUS.SERVED,
+    };
+
+    if (from || to) {
+      match.orderedAt = {};
+      if (from) match.orderedAt.$gte = new Date(from);
+      if (to) match.orderedAt.$lte = new Date(to);
+    }
+
+    const items = await Order.aggregate([
+      { $match: match },
+      {
+        $group: {
+          _id: '$itemName',
+          quantity: { $sum: '$quantity' },
+          revenue: { $sum: '$totalPrice' },
+          channel: { $first: '$channel' },
+        },
+      },
+      { $sort: { quantity: -1 } },
+      {
+        $project: {
+          itemName: '$_id',
+          quantity: 1,
+          revenue: 1,
+          channel: 1,
+          _id: 0,
+        },
+      },
+    ]);
+
+    const totalQuantity = items.reduce((s, i) => s + i.quantity, 0);
+    const totalRevenue = items.reduce((s, i) => s + (i.revenue || 0), 0);
+
+    return res.json({
+      items,
+      summary: { totalQuantity, totalRevenue },
+    });
+  } catch (err) {
+    console.error('Sales analytics error', err);
+    return res.status(500).json({ message: 'Internal server error' });
+  }
+}
+
 // POST /api/orders
 export async function createOrder(req, res) {
   try {
