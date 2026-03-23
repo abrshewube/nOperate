@@ -112,7 +112,7 @@ export default function InventoryDashboard() {
   return (
     <div className="space-y-8 pb-12">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="flex items-center gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm">
+        <div className="flex items-center gap-4 rounded-2xl border-2 border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700">
             <IconCart />
           </div>
@@ -122,7 +122,7 @@ export default function InventoryDashboard() {
             <p className="text-xs text-stone-500">From served orders</p>
           </div>
         </div>
-        <div className="flex items-center gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm">
+        <div className="flex items-center gap-4 rounded-2xl border-2 border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700">
             <IconCurrency />
           </div>
@@ -137,7 +137,7 @@ export default function InventoryDashboard() {
             <p className="text-xs text-stone-500">ETB · served orders</p>
           </div>
         </div>
-        <div className="flex items-center gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm">
+        <div className="flex items-center gap-4 rounded-2xl border-2 border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-stone-100 text-stone-600">
             <IconMenu />
           </div>
@@ -149,7 +149,7 @@ export default function InventoryDashboard() {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm">
+        <div className="flex items-center gap-4 rounded-2xl border-2 border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-stone-100 text-stone-600">
             <IconBeaker />
           </div>
@@ -163,7 +163,7 @@ export default function InventoryDashboard() {
         </div>
       </div>
 
-      <div className="rounded-3xl border border-stone-200/90 bg-white p-5 shadow-[0_18px_45px_-12px_rgba(15,23,42,0.08)] sm:p-6">
+      <div className="rounded-3xl border-2 border-gray-200 bg-white p-5 shadow-[0_18px_45px_-12px_rgba(15,23,42,0.08)] sm:p-6">
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-semibold text-stone-900">Sales &amp; mix</h2>
@@ -181,7 +181,7 @@ export default function InventoryDashboard() {
                 className={`rounded-xl px-4 py-2 text-sm font-medium transition-all ${
                   chartTab === t.id
                     ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20'
-                    : 'border border-stone-200 bg-stone-50/80 text-stone-700 hover:bg-white'
+                    : 'border-2 border-gray-200 bg-gray-50/80 text-stone-700 hover:bg-white'
                 }`}
               >
                 {t.label}

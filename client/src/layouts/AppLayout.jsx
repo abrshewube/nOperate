@@ -151,7 +151,7 @@ function AppLayout({ children }) {
   };
 
   return (
-    <div className="min-h-screen bg-transparent text-stone-900">
+    <div className="min-h-screen bg-[#F9FAFB] text-gray-900">
       <header
         ref={headerRef}
         className="sticky top-0 z-40 border-b border-amber-200/25 bg-gradient-to-b from-white/92 via-white/88 to-amber-50/30 shadow-[0_8px_32px_-12px_rgba(146,64,14,0.12),0_1px_0_0_rgba(255,255,255,0.9)_inset] backdrop-blur-xl"
@@ -309,7 +309,7 @@ function AppLayout({ children }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 sm:pb-14 sm:pt-8 lg:px-8 lg:pb-16 lg:pt-12">
+      <main className="mx-auto max-w-7xl px-4 pb-10 pt-6 text-gray-900 antialiased sm:px-6 sm:pb-14 sm:pt-8 lg:px-8 lg:pb-16 lg:pt-12">
         <AnimatePresence mode="wait">
           <motion.div
             key={pathname}

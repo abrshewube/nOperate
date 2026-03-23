@@ -13,12 +13,12 @@ function TeamTrainingListPage() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-3 pb-12 sm:px-5">
-      <header className="relative overflow-hidden rounded-3xl border border-stone-200/80 bg-gradient-to-br from-amber-50/90 via-white to-stone-50 px-5 py-7 shadow-lg shadow-amber-100/30 sm:px-8 sm:py-9">
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-3 pb-12 text-gray-900 sm:px-5">
+      <header className="relative overflow-hidden rounded-3xl border-2 border-gray-200 bg-white px-5 py-7 shadow-[0_12px_40px_-16px_rgba(17,24,39,0.1)] ring-1 ring-orange-100/70 sm:px-8 sm:py-9">
         <div className="pointer-events-none absolute -right-6 top-0 h-28 w-28 rounded-full bg-amber-200/35 blur-2xl" />
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-800/80">Learning</p>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">My training</h1>
-        <p className="mt-2 max-w-lg text-sm leading-relaxed text-stone-600">
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">My training</h1>
+        <p className="mt-2 max-w-lg text-sm font-medium leading-relaxed text-gray-700">
           Courses your supervisor assigned to you. Complete lessons in order and mark each lesson done when
           you&apos;re finished.
         </p>
@@ -34,9 +34,9 @@ function TeamTrainingListPage() {
       )}
 
       {q.data?.length === 0 && !q.isLoading && (
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-white/80 px-6 py-10 text-center">
-          <p className="text-sm font-medium text-stone-700">No courses yet</p>
-          <p className="mt-2 text-sm text-stone-500">
+        <div className="rounded-2xl border-2 border-dashed border-gray-300 bg-white px-6 py-10 text-center shadow-sm">
+          <p className="text-sm font-bold text-gray-900">No courses yet</p>
+          <p className="mt-2 text-sm text-gray-600">
             When a supervisor assigns you a published course, it will show up here.
           </p>
           <Link
@@ -53,15 +53,15 @@ function TeamTrainingListPage() {
           <li key={row.course._id}>
             <Link
               to={`/team/training/${row.course._id}`}
-              className="block rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm transition hover:border-amber-300/70 hover:shadow-md"
+              className="block rounded-2xl border-2 border-gray-200 bg-white p-5 text-gray-900 shadow-[0_4px_20px_-8px_rgba(17,24,39,0.08)] transition hover:border-orange-300 hover:shadow-md"
             >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="text-lg font-semibold text-stone-900">{row.course.title}</h2>
+                  <h2 className="text-lg font-bold text-gray-900">{row.course.title}</h2>
                   {row.course.description ? (
-                    <p className="mt-1 line-clamp-2 text-sm text-stone-600">{row.course.description}</p>
+                    <p className="mt-1 line-clamp-2 text-sm font-medium text-gray-700">{row.course.description}</p>
                   ) : null}
-                  <p className="mt-2 text-xs text-stone-500">
+                  <p className="mt-2 text-xs font-medium text-gray-600">
                     {row.completedLessons} / {row.totalLessons} lessons · {row.percent}% complete
                   </p>
                 </div>

@@ -82,7 +82,7 @@ function ManagementHome() {
 
   return (
     <section className="mx-auto w-full max-w-4xl xl:max-w-5xl space-y-5 sm:space-y-6 lg:space-y-8">
-      <header className="relative overflow-hidden rounded-3xl border border-stone-200/80 bg-gradient-to-br from-amber-50/90 via-white to-stone-50 px-4 py-5 sm:px-7 sm:py-7 shadow-md shadow-stone-200/40">
+      <header className="relative overflow-hidden rounded-3xl border-2 border-gray-200 bg-gradient-to-br from-amber-50/90 via-white to-stone-50 px-4 py-5 sm:px-7 sm:py-7 shadow-md shadow-stone-200/40">
         <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-amber-200/30 blur-2xl" aria-hidden />
         <div className="pointer-events-none absolute -bottom-10 left-1/3 h-24 w-24 rounded-full bg-stone-200/40 blur-2xl" aria-hidden />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -125,7 +125,7 @@ function ManagementHome() {
         </div>
       </header>
 
-      <nav className="flex flex-wrap gap-1 rounded-2xl border border-stone-200/90 bg-gradient-to-r from-stone-50/90 via-white to-amber-50/50 p-1.5 shadow-sm">
+      <nav className="flex flex-wrap gap-1 rounded-2xl border-2 border-gray-200 bg-gradient-to-r from-stone-50/90 via-white to-amber-50/50 p-1.5 shadow-sm">
         <TabButton id="overview" activeTab={activeTab} onChange={setActiveTab} icon={<MgIconOverview className="h-4 w-4" />}>
           Overview
         </TabButton>
@@ -327,11 +327,11 @@ function SettingsTab({ token }) {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-3xl border border-stone-200/90 bg-gradient-to-br from-stone-100/90 via-white to-amber-50/40 px-5 py-5 sm:px-7 sm:py-6 shadow-md shadow-stone-200/30">
+      <div className="relative overflow-hidden rounded-3xl border-2 border-gray-200 bg-gradient-to-br from-stone-100/90 via-white to-amber-50/40 px-5 py-5 sm:px-7 sm:py-6 shadow-md shadow-stone-200/30">
         <div className="pointer-events-none absolute -right-10 top-0 h-36 w-36 rounded-full bg-amber-200/20 blur-3xl" aria-hidden />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-stone-200/80 bg-white shadow-sm text-stone-800">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-gray-200 bg-white shadow-sm text-stone-800">
               <MgIconSettings className="h-7 w-7" />
             </div>
             <div>
@@ -433,7 +433,7 @@ function SettingsLocationSection({
   saveGeofenceMutation,
 }) {
   return (
-    <section className="space-y-6 rounded-3xl border border-stone-200/90 bg-white p-5 shadow-md shadow-stone-200/30 sm:p-7">
+    <section className="space-y-6 rounded-3xl border-2 border-gray-200 bg-white p-5 shadow-md shadow-stone-200/30 sm:p-7">
       <header className="flex gap-4 border-b border-stone-100 pb-5">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-700 ring-1 ring-sky-100">
           <LocationIcon className="h-6 w-6" />
@@ -520,7 +520,7 @@ function SettingsShiftSection({
   saveShiftSettingsMutation,
 }) {
   return (
-    <section className="space-y-6 rounded-3xl border border-stone-200/90 bg-white p-5 shadow-md shadow-stone-200/30 sm:p-7">
+    <section className="space-y-6 rounded-3xl border-2 border-gray-200 bg-white p-5 shadow-md shadow-stone-200/30 sm:p-7">
       <header className="flex gap-4 border-b border-stone-100 pb-5">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-700 ring-1 ring-violet-100">
           <ClockIcon className="h-6 w-6" />
@@ -541,7 +541,7 @@ function SettingsShiftSection({
         )}
         {!shiftSettingsQuery.isLoading && (
           <form onSubmit={handleShiftSubmit} className="space-y-5">
-            <div className="overflow-hidden rounded-2xl border border-stone-200/80 bg-stone-50/50">
+            <div className="overflow-hidden rounded-2xl border-2 border-gray-200 bg-stone-50/50">
               <div className="overflow-x-auto">
               <table className="min-w-full border-collapse text-left text-sm">
                 <thead>
@@ -560,7 +560,7 @@ function SettingsShiftSection({
                           type="time"
                           value={westernToEthiopianTime(s.checkInTime || '')}
                           onChange={(e) => handleShiftChange(s.role, 'checkInTime', ethiopianToWesternTime(e.target.value))}
-                          className="w-full min-w-[7rem] rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 shadow-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                          className="w-full min-w-[7rem] rounded-xl border-2 border-gray-200 bg-white px-3 py-2 text-sm text-stone-900 shadow-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
                           aria-label={`Check-in time Ethiopian for ${s.role}`}
                         />
                       </td>
@@ -569,7 +569,7 @@ function SettingsShiftSection({
                           type="time"
                           value={westernToEthiopianTime(s.checkOutTime || '')}
                           onChange={(e) => handleShiftChange(s.role, 'checkOutTime', ethiopianToWesternTime(e.target.value))}
-                          className="w-full min-w-[7rem] rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 shadow-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                          className="w-full min-w-[7rem] rounded-xl border-2 border-gray-200 bg-white px-3 py-2 text-sm text-stone-900 shadow-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
                           aria-label={`Check-out time Ethiopian for ${s.role}`}
                         />
                       </td>
@@ -593,7 +593,7 @@ function SettingsShiftSection({
 
 function SettingsQrSection() {
   return (
-    <section className="space-y-6 rounded-3xl border border-stone-200/90 bg-white p-5 shadow-md shadow-stone-200/30 sm:p-7">
+    <section className="space-y-6 rounded-3xl border-2 border-gray-200 bg-white p-5 shadow-md shadow-stone-200/30 sm:p-7">
       <header className="flex gap-4 border-b border-stone-100 pb-5">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-800 ring-1 ring-amber-100">
           <QrIcon className="h-6 w-6" />
@@ -629,7 +629,7 @@ function StaffList({ staffQuery, branchesQuery, createStaffMutation }) {
 
   if (staffQuery.isLoading) {
     return (
-      <div className="flex min-h-[14rem] items-center justify-center rounded-3xl border border-stone-200/90 bg-white p-8 shadow-md shadow-stone-200/30">
+      <div className="flex min-h-[14rem] items-center justify-center rounded-3xl border-2 border-gray-200 bg-white p-8 shadow-md shadow-stone-200/30">
         <p className="text-sm text-stone-500">Loading team…</p>
       </div>
     );
@@ -647,7 +647,7 @@ function StaffList({ staffQuery, branchesQuery, createStaffMutation }) {
 
   return (
     <>
-      <section className="overflow-hidden rounded-3xl border border-stone-200/90 bg-white shadow-md shadow-stone-200/30">
+      <section className="overflow-hidden rounded-3xl border-2 border-gray-200 bg-white shadow-md shadow-stone-200/30">
         <div className="relative border-b border-stone-100 bg-gradient-to-br from-amber-50/80 via-white to-stone-50 px-5 py-6 sm:px-8 sm:py-7">
           <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-amber-200/25 blur-2xl" aria-hidden />
           <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
@@ -664,7 +664,7 @@ function StaffList({ staffQuery, branchesQuery, createStaffMutation }) {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-              <span className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white/90 px-4 py-2 text-sm font-bold text-stone-800 shadow-sm">
+              <span className="inline-flex items-center gap-2 rounded-full border-2 border-gray-200 bg-white/90 px-4 py-2 text-sm font-bold text-stone-800 shadow-sm">
                 <span className="text-xs font-semibold uppercase tracking-wide text-stone-500">Total</span>
                 {staff.length}
               </span>
@@ -705,7 +705,7 @@ function StaffList({ staffQuery, branchesQuery, createStaffMutation }) {
                 className={`self-start rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide sm:self-center ${
                   member.isActive
                     ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
-                    : 'border border-stone-200 bg-stone-100 text-stone-600'
+                    : 'border-2 border-gray-200 bg-stone-100 text-stone-600'
                 }`}
               >
                 {member.isActive ? 'Active' : 'Inactive'}
@@ -912,7 +912,7 @@ function DailyOperationsTab({ token }) {
 
   return (
     <div className="space-y-6">
-      <div className="overflow-hidden rounded-3xl border border-stone-200/90 bg-white shadow-md shadow-stone-200/30">
+      <div className="overflow-hidden rounded-3xl border-2 border-gray-200 bg-white shadow-md shadow-stone-200/30">
         <div className="relative border-b border-stone-100 bg-gradient-to-br from-amber-50/90 via-white to-stone-50 px-5 py-6 sm:px-8 sm:py-7">
           <div className="pointer-events-none absolute -left-6 -top-10 h-36 w-36 rounded-full bg-amber-200/30 blur-3xl" aria-hidden />
           <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -1129,7 +1129,7 @@ function CreateTemplateForm({ category, createMutation, onSuccess }) {
 function TemplatesList({ templatesQuery, updateMutation, deleteMutation }) {
   if (templatesQuery.isLoading) {
     return (
-      <div className="flex min-h-[12rem] items-center justify-center rounded-3xl border border-stone-200/90 bg-white p-8 shadow-md shadow-stone-200/30">
+      <div className="flex min-h-[12rem] items-center justify-center rounded-3xl border-2 border-gray-200 bg-white p-8 shadow-md shadow-stone-200/30">
         <p className="text-sm text-stone-500">Loading templates…</p>
       </div>
     );
@@ -1148,7 +1148,7 @@ function TemplatesList({ templatesQuery, updateMutation, deleteMutation }) {
   if (templates.length === 0) {
     return (
       <div className="rounded-3xl border border-dashed border-stone-300 bg-gradient-to-b from-stone-50/80 to-white px-6 py-14 text-center shadow-inner">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-stone-200 bg-white text-stone-400 shadow-sm">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-gray-200 bg-white text-stone-400 shadow-sm">
           <MgIconClipboard className="h-7 w-7" />
         </div>
         <p className="text-sm font-semibold text-stone-800">No templates for this filter</p>
@@ -1158,7 +1158,7 @@ function TemplatesList({ templatesQuery, updateMutation, deleteMutation }) {
   }
 
   return (
-    <div className="rounded-3xl border border-stone-200/90 bg-white p-5 shadow-md shadow-stone-200/30 sm:p-7">
+    <div className="rounded-3xl border-2 border-gray-200 bg-white p-5 shadow-md shadow-stone-200/30 sm:p-7">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-4">
         <div>
           <h3 className="text-lg font-bold text-stone-900">Templates</h3>
@@ -1216,7 +1216,7 @@ function TemplateItem({ template, updateMutation, deleteMutation }) {
 
   if (isEditing) {
     return (
-      <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-md ring-1 ring-stone-100 space-y-3">
+      <div className="rounded-2xl border-2 border-gray-200 bg-white p-5 shadow-md ring-1 ring-stone-100 space-y-3">
         <div className="space-y-1">
           <label className={labelClass}>Title</label>
           <input name="title" type="text" className={inputClass} value={form.title} onChange={handleChange} placeholder="Task title" />
@@ -1264,14 +1264,14 @@ function TemplateItem({ template, updateMutation, deleteMutation }) {
   }
 
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-stone-200/90 bg-gradient-to-br from-white to-stone-50/50 p-4 shadow-sm transition-all hover:border-amber-200/80 hover:shadow-md sm:p-5">
+    <div className="group relative overflow-hidden rounded-2xl border-2 border-gray-200 bg-gradient-to-br from-white to-stone-50/50 p-4 shadow-sm transition-all hover:border-amber-200/80 hover:shadow-md sm:p-5">
       <div className="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-amber-400 to-amber-600 opacity-90" aria-hidden />
       <div className="flex flex-col gap-4 pl-3 sm:flex-row sm:items-start sm:justify-between sm:pl-4">
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex flex-wrap items-center gap-2">
             <p className="font-bold text-stone-900">{template.title}</p>
             {!template.isActive && (
-              <span className="rounded-full border border-stone-200 bg-stone-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-stone-600">
+              <span className="rounded-full border-2 border-gray-200 bg-stone-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-stone-600">
                 Inactive
               </span>
             )}
@@ -1283,7 +1283,7 @@ function TemplateItem({ template, updateMutation, deleteMutation }) {
           </div>
           {template.description && <p className="text-sm leading-relaxed text-stone-600">{template.description}</p>}
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-lg border border-stone-200 bg-white px-2.5 py-1 font-semibold text-stone-700 shadow-sm">
+            <span className="rounded-lg border-2 border-gray-200 bg-white px-2.5 py-1 font-semibold text-stone-700 shadow-sm">
               {TASK_CATEGORY_LABELS[template.category]}
             </span>
             <span className="text-stone-300">·</span>
@@ -1294,7 +1294,7 @@ function TemplateItem({ template, updateMutation, deleteMutation }) {
           <button
             type="button"
             onClick={() => setIsEditing(true)}
-            className="rounded-xl border border-stone-200 bg-white px-4 py-2 text-xs font-semibold text-stone-800 shadow-sm transition hover:border-amber-300 hover:bg-amber-50"
+            className="rounded-xl border-2 border-gray-200 bg-white px-4 py-2 text-xs font-semibold text-stone-800 shadow-sm transition hover:border-amber-300 hover:bg-amber-50"
           >
             Edit
           </button>

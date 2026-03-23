@@ -317,7 +317,7 @@ function TrainingCourseEditorPage() {
         </div>
       </div>
 
-      <section className="rounded-3xl border border-stone-200/90 bg-white p-5 shadow-sm sm:p-7">
+      <section className="rounded-3xl border-2 border-gray-200 bg-white p-5 shadow-sm sm:p-7">
         <h1 className="text-xl font-bold text-stone-900">Course settings</h1>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <label className="block text-sm">
@@ -325,7 +325,7 @@ function TrainingCourseEditorPage() {
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"
+              className="mt-1 w-full rounded-xl border-2 border-gray-200 px-3 py-2"
             />
           </label>
           <label className="flex items-center gap-2 text-sm lg:mt-6">
@@ -343,7 +343,7 @@ function TrainingCourseEditorPage() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={2}
-            className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"
+            className="mt-1 w-full rounded-xl border-2 border-gray-200 px-3 py-2"
           />
         </label>
         <fieldset className="mt-4">
@@ -355,7 +355,7 @@ function TrainingCourseEditorPage() {
             {ROLE_OPTIONS.map((role) => (
               <label
                 key={role}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 text-xs"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border-2 border-gray-200 bg-stone-50 px-2 py-1 text-xs"
               >
                 <input
                   type="checkbox"
@@ -501,7 +501,7 @@ function TrainingCourseEditorPage() {
           </div>
         </aside>
 
-        <section className="min-w-0 rounded-2xl border border-stone-200/90 bg-gradient-to-b from-white to-stone-50/40 p-4 shadow-sm sm:p-6">
+        <section className="min-w-0 rounded-2xl border-2 border-gray-200 bg-gradient-to-b from-white to-stone-50/40 p-4 shadow-sm sm:p-6">
           {!selectedLesson ? (
             <p className="text-sm text-stone-500">Select or create a lesson to edit content blocks.</p>
           ) : (
@@ -526,7 +526,7 @@ function TrainingCourseEditorPage() {
                         ),
                       );
                     }}
-                    className="w-full max-w-xl rounded-xl border border-stone-200/80 bg-white px-3 py-2.5 text-lg font-bold text-stone-900 shadow-inner outline-none ring-0 focus:border-amber-400 focus:ring-2 focus:ring-amber-200/60"
+                    className="w-full max-w-xl rounded-xl border-2 border-gray-200 bg-white px-3 py-2.5 text-lg font-bold text-stone-900 shadow-inner outline-none ring-0 focus:border-amber-400 focus:ring-2 focus:ring-amber-200/60"
                     placeholder="Lesson title"
                   />
                   <div className="flex flex-wrap gap-2">
@@ -535,7 +535,7 @@ function TrainingCourseEditorPage() {
                         key={t}
                         type="button"
                         onClick={() => addBlock(t)}
-                        className="rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-bold text-stone-700 shadow-sm transition hover:border-amber-300 hover:bg-amber-50"
+                        className="rounded-xl border-2 border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-stone-700 shadow-sm transition hover:border-amber-300 hover:bg-amber-50"
                       >
                         + {t}
                       </button>
@@ -551,7 +551,7 @@ function TrainingCourseEditorPage() {
                   .map(({ block, storageIdx }) => (
                     <div
                       key={block._id || `blk-${storageIdx}`}
-                      className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-sm ring-1 ring-stone-100/80"
+                      className="rounded-2xl border-2 border-gray-200 bg-white p-4 shadow-sm ring-1 ring-stone-100/80"
                     >
                       <div className="mb-2 flex items-center justify-between gap-2">
                         <span className="text-xs font-bold uppercase tracking-wide text-stone-500">
@@ -570,7 +570,7 @@ function TrainingCourseEditorPage() {
                         <input
                           value={block.title || ''}
                           onChange={(e) => updateBlock(storageIdx, { title: e.target.value })}
-                          className="mt-1 w-full rounded-lg border border-stone-200 px-2 py-1.5 text-sm"
+                          className="mt-1 w-full rounded-lg border-2 border-gray-200 px-2 py-1.5 text-sm"
                         />
                       </label>
                       {block.type === 'TEXT' && (
@@ -587,7 +587,7 @@ function TrainingCourseEditorPage() {
                           <input
                             value={block.youtubeUrl || ''}
                             onChange={(e) => updateBlock(storageIdx, { youtubeUrl: e.target.value })}
-                            className="mt-1 w-full rounded-lg border border-stone-200 px-2 py-2"
+                            className="mt-1 w-full rounded-lg border-2 border-gray-200 px-2 py-2"
                             placeholder="https://www.youtube.com/watch?v=..."
                           />
                         </label>

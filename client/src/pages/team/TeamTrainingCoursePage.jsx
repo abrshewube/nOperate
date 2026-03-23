@@ -16,14 +16,14 @@ function LessonBlocks({ blocks, token }) {
       {sorted.map((block) => (
         <article
           key={block._id}
-          className="min-w-0 max-w-full overflow-hidden rounded-2xl border border-stone-200/80 bg-white/95 p-4 shadow-[0_12px_40px_-20px_rgba(28,25,23,0.12)] sm:p-6"
+          className="min-w-0 max-w-full overflow-hidden rounded-2xl border-2 border-gray-200 bg-white p-4 text-gray-900 shadow-[0_8px_28px_-12px_rgba(17,24,39,0.1)] sm:p-6"
         >
           {block.title ? (
-            <h3 className="mb-3 text-base font-semibold text-stone-900">{block.title}</h3>
+            <h3 className="mb-3 text-base font-bold text-gray-900">{block.title}</h3>
           ) : null}
           {block.type === 'TEXT' && (
             <div
-              className="training-prose prose prose-stone prose-sm max-w-full min-w-0 overflow-x-auto break-words text-stone-800 [overflow-wrap:anywhere] [&_a]:break-all [&_a]:text-amber-700 [&_img]:h-auto [&_img]:max-w-full [&_li]:break-words [&_p]:break-words [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:whitespace-pre-wrap [&_table]:w-full [&_table]:min-w-0 [&_table]:border-collapse [&_table]:max-w-full [&_td]:break-words [&_td]:border [&_td]:border-stone-300 [&_td]:px-2 [&_td]:py-1.5 [&_th]:break-words [&_th]:border [&_th]:border-stone-300 [&_th]:bg-stone-100 [&_th]:px-2 [&_th]:py-1.5"
+              className="training-prose prose prose-stone prose-sm max-w-full min-w-0 overflow-x-auto break-words text-gray-800 [overflow-wrap:anywhere] [&_a]:break-all [&_a]:text-orange-700 [&_img]:h-auto [&_img]:max-w-full [&_li]:break-words [&_p]:break-words [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:whitespace-pre-wrap [&_table]:w-full [&_table]:min-w-0 [&_table]:border-collapse [&_table]:max-w-full [&_td]:break-words [&_td]:border [&_td]:border-gray-300 [&_td]:px-2 [&_td]:py-1.5 [&_th]:break-words [&_th]:border [&_th]:border-gray-300 [&_th]:bg-gray-100 [&_th]:px-2 [&_th]:py-1.5"
               dangerouslySetInnerHTML={{ __html: block.textHtml || '<p></p>' }}
             />
           )}
@@ -162,7 +162,7 @@ function TeamTrainingCoursePage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-3 pb-14 lg:flex-row lg:px-6">
       <aside className="w-full shrink-0 lg:w-80">
-        <div className="sticky top-24 overflow-hidden rounded-2xl border border-amber-200/40 bg-gradient-to-b from-white via-amber-50/30 to-stone-50 shadow-[0_20px_50px_-24px_rgba(180,83,9,0.2)]">
+        <div className="sticky top-24 overflow-hidden rounded-2xl border-2 border-gray-200 bg-white shadow-[0_12px_36px_-16px_rgba(17,24,39,0.1)] ring-1 ring-orange-100/80">
           <div className="border-b border-amber-200/40 bg-gradient-to-r from-amber-100/40 to-transparent px-4 py-3">
             <Link
               to="/team/training"
@@ -170,7 +170,7 @@ function TeamTrainingCoursePage() {
             >
               ← All courses
             </Link>
-            <h1 className="mt-2 text-base font-bold leading-snug text-stone-900">{course.title}</h1>
+            <h1 className="mt-2 text-base font-bold leading-snug text-gray-900">{course.title}</h1>
             <div className="mt-2 flex items-center gap-2">
               <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-stone-200">
                 <div
@@ -191,7 +191,7 @@ function TeamTrainingCoursePage() {
               return (
                 <div
                   key={String(ch.id)}
-                  className="overflow-hidden rounded-2xl border border-stone-200/90 bg-white/90 shadow-sm"
+                  className="overflow-hidden rounded-2xl border-2 border-gray-200 bg-white shadow-sm"
                 >
                   <button
                     type="button"
@@ -243,9 +243,9 @@ function TeamTrainingCoursePage() {
           <p className="text-sm text-stone-600">This course has no lessons yet.</p>
         ) : (
           <>
-            <header className="mb-6 rounded-2xl border border-amber-200/40 bg-gradient-to-br from-white via-amber-50/30 to-stone-50 px-5 py-5 shadow-sm">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-800/70">{current.chapterTitle}</p>
-              <h2 className="mt-2 text-xl font-bold tracking-tight text-stone-900 sm:text-2xl">{current.lessonTitle}</h2>
+            <header className="mb-6 rounded-2xl border-2 border-gray-200 bg-white px-5 py-5 text-gray-900 shadow-[0_6px_24px_-10px_rgba(17,24,39,0.08)] ring-1 ring-orange-100/60">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-orange-800">{current.chapterTitle}</p>
+              <h2 className="mt-2 text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">{current.lessonTitle}</h2>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button
                   type="button"

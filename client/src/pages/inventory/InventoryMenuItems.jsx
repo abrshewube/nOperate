@@ -8,10 +8,10 @@ import {
 import { useAuth } from '../../hooks/useAuth.js';
 
 const inputClass =
-  'w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-medium text-stone-900 placeholder:text-stone-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none';
+  'w-full rounded-xl border-2 border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-stone-900 placeholder:text-stone-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none';
 const labelClass = 'block text-sm font-medium text-stone-800';
 const cardClass =
-  'rounded-3xl border border-stone-200/90 bg-white p-5 shadow-[0_18px_45px_-12px_rgba(15,23,42,0.08)] sm:p-6';
+  'rounded-3xl border-2 border-gray-200/90 bg-white p-5 shadow-[0_18px_45px_-12px_rgba(15,23,42,0.08)] sm:p-6';
 const btnPrimary =
   'rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-amber-500/20 hover:from-amber-600 hover:to-amber-700 disabled:opacity-70';
 
@@ -203,7 +203,7 @@ export default function InventoryMenuItems() {
                           <input
                             type="number"
                             min="0"
-                            className="w-20 rounded-lg border border-stone-200 px-2 py-1 text-xs outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30"
+                            className="w-20 rounded-lg border-2 border-gray-200 px-2 py-1 text-xs outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30"
                             placeholder="+/-"
                             value={adjust[d._id || d.id] ?? ''}
                             onChange={(e) =>

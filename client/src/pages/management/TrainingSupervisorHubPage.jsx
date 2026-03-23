@@ -29,7 +29,7 @@ function TrainingSupervisorHubPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6 px-3 pb-14 sm:px-5">
-      <header className="relative overflow-hidden rounded-3xl border border-stone-200/80 bg-gradient-to-br from-amber-50/90 via-white to-stone-50 px-5 py-7 shadow-lg sm:px-8 sm:py-8">
+      <header className="relative overflow-hidden rounded-3xl border-2 border-gray-200 bg-gradient-to-br from-amber-50/90 via-white to-stone-50 px-5 py-7 shadow-lg sm:px-8 sm:py-8">
         <div className="pointer-events-none absolute right-0 top-0 h-32 w-32 translate-x-1/4 -translate-y-1/4 rounded-full bg-amber-300/25 blur-3xl" />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -65,7 +65,7 @@ function TrainingSupervisorHubPage() {
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-stone-900 shadow-inner outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-200"
+                className="mt-1 w-full rounded-xl border-2 border-gray-200 px-3 py-2.5 text-stone-900 shadow-inner outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-200"
                 placeholder="e.g. Wine service fundamentals"
                 required
               />
@@ -93,7 +93,7 @@ function TrainingSupervisorHubPage() {
           <li key={c._id}>
             <Link
               to={`/management/training/${c._id}`}
-              className="flex flex-col gap-2 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm transition hover:border-amber-300/70 hover:shadow-md sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-2 rounded-2xl border-2 border-gray-200 bg-white p-5 shadow-sm transition hover:border-amber-300/70 hover:shadow-md sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
                 <div className="flex flex-wrap items-center gap-2">

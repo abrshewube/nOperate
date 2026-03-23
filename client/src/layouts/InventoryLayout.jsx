@@ -69,8 +69,8 @@ export default function InventoryLayout() {
     : '';
 
   return (
-    <div className="mx-auto w-full max-w-4xl xl:max-w-5xl space-y-8">
-      <header className="relative overflow-hidden rounded-[1.75rem] border border-stone-200/90 bg-gradient-to-b from-stone-50/90 via-white to-amber-50/15 px-6 py-8 shadow-[0_1px_0_0_rgba(255,255,255,0.8)_inset,0_20px_50px_-28px_rgba(120,53,15,0.1)] sm:px-10 sm:py-9">
+    <div className="mx-auto w-full max-w-4xl text-gray-900 xl:max-w-5xl space-y-8">
+      <header className="relative overflow-hidden rounded-[1.75rem] border-2 border-gray-200 bg-white px-6 py-8 shadow-[0_12px_40px_-16px_rgba(17,24,39,0.1)] ring-1 ring-orange-100/70 sm:px-10 sm:py-9">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_-10%,rgba(251,191,36,0.08),transparent)]" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
@@ -78,12 +78,12 @@ export default function InventoryLayout() {
               <IconInventory className="h-7 w-7" />
             </div>
             <div>
-              <p className="text-[13px] font-medium text-stone-500">Stock &amp; sales</p>
-              <h1 className="mt-1 text-xl font-semibold tracking-tight text-stone-900 sm:text-2xl">
+              <p className="text-[13px] font-semibold text-gray-600">Stock &amp; sales</p>
+              <h1 className="mt-1 text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
                 {restaurant?.name ?? 'Restaurant'}
               </h1>
-              <p className="mt-1.5 text-sm text-stone-600">
-                <span className="font-medium text-stone-800">{user?.fullName}</span>
+              <p className="mt-1.5 text-sm font-medium text-gray-700">
+                <span className="font-bold text-gray-900">{user?.fullName}</span>
                 {roleLabel ? (
                   <>
                     <span className="mx-2 text-stone-300">·</span>
@@ -97,7 +97,7 @@ export default function InventoryLayout() {
       </header>
 
       <nav
-        className="flex flex-wrap justify-center gap-2 rounded-2xl border border-amber-100/90 bg-gradient-to-b from-white to-amber-50/30 p-2 shadow-sm"
+        className="flex flex-wrap justify-center gap-2 rounded-2xl border-2 border-gray-200 bg-white p-2 shadow-[0_4px_20px_-8px_rgba(17,24,39,0.08)] ring-1 ring-orange-100/80"
         aria-label="Inventory sections"
       >
         {TABS.map((tab) => {

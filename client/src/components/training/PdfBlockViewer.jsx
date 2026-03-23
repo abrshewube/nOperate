@@ -94,9 +94,9 @@ export function PdfBlockViewer({ url, fileName, authToken }) {
   const showIframeFallback = loadError;
 
   return (
-    <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-stone-200/90 bg-gradient-to-b from-stone-50 to-white shadow-inner">
-      <div className="flex flex-col gap-3 border-b border-stone-200/80 bg-white/90 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
-        <p className="min-w-0 truncate text-sm font-medium text-stone-800">{fileName || 'PDF document'}</p>
+    <div className="w-full min-w-0 overflow-hidden rounded-2xl border-2 border-gray-200 bg-white shadow-[0_6px_24px_-10px_rgba(17,24,39,0.08)]">
+      <div className="flex flex-col gap-3 border-b-2 border-gray-200 bg-gray-50/80 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+        <p className="min-w-0 truncate text-sm font-bold text-gray-900">{fileName || 'PDF document'}</p>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -140,7 +140,7 @@ export function PdfBlockViewer({ url, fileName, authToken }) {
             <iframe
               title={fileName || 'PDF'}
               src={url}
-              className="h-[min(80vh,720px)] w-full min-w-0 rounded-xl border border-stone-200 bg-white"
+              className="h-[min(80vh,720px)] w-full min-w-0 rounded-xl border-2 border-gray-200 bg-white"
             />
           </div>
         ) : waitingForProxyBytes ? (
