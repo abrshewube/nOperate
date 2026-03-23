@@ -95,10 +95,23 @@ function LoginPage() {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           setIsRequestingLocation(false);
+          const { latitude, longitude, accuracy } = pos.coords;
+          // eslint-disable-next-line no-console
+          console.log('[nOperate login] geolocation', {
+            latitude,
+            longitude,
+            accuracyMeters: accuracy,
+            altitude: pos.coords.altitude,
+            heading: pos.coords.heading,
+            speed: pos.coords.speed,
+          });
           const payload = {
             ...basePayload,
-            latitude: pos.coords.latitude,
-            longitude: pos.coords.longitude,
+            latitude,
+            longitude,
+            ...(accuracy != null && Number.isFinite(accuracy)
+              ? { accuracyMeters: accuracy }
+              : {}),
           };
           loginMutation.mutate(payload);
         },

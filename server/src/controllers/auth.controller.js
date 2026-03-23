@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import { ENV } from '../config/env.js';
 import { Restaurant } from '../models/restaurant.model.js';
 import { User, USER_ROLES } from '../models/user.model.js';
+import { evaluateGeofenceMatch } from '../utils/geofence.js';
 
 function createToken(user) {
   const payload = {
@@ -13,23 +14,6 @@ function createToken(user) {
   return jwt.sign(payload, ENV.JWT_SECRET, {
     expiresIn: ENV.JWT_EXPIRES_IN,
   });
-}
-
-// Haversine distance between two coordinates in meters
-function distanceInMeters(lat1, lon1, lat2, lon2) {
-  const toRad = (val) => (val * Math.PI) / 180;
-  const R = 6371000; // Earth radius in meters
-
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) *
-      Math.cos(toRad(lat2)) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
 }
 
 // POST /api/auth/bootstrap-restaurant
@@ -87,7 +71,7 @@ export async function bootstrapRestaurant(req, res) {
 // POST /api/auth/login
 export async function login(req, res) {
   try {
-    const { restaurantCode, role, pin, latitude, longitude } = req.body || {};
+    const { restaurantCode, role, pin, latitude, longitude, accuracyMeters } = req.body || {};
     if (!restaurantCode || !role || !pin) {
       return res.status(400).json({ message: 'Missing credentials' });
     }
@@ -120,16 +104,21 @@ export async function login(req, res) {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
-    // Enforce geofencing for non-system roles if enabled and configured
-    const isSystemOwner = user.role === USER_ROLES.EXECUTIVE;
+    // Enforce geofencing for staff on-site; executives and supervisors may log in from anywhere
+    const isGeofenceExempt =
+      user.role === USER_ROLES.EXECUTIVE || user.role === USER_ROLES.SUPERVISOR;
+    const centerLat = Number(restaurant.geofenceCenter?.lat);
+    const centerLng = Number(restaurant.geofenceCenter?.lng);
+    const radiusM = Number(restaurant.geofenceRadiusMeters);
     const hasGeofence =
       restaurant.geofenceEnabled &&
       restaurant.geofenceCenter &&
-      typeof restaurant.geofenceCenter.lat === 'number' &&
-      typeof restaurant.geofenceCenter.lng === 'number' &&
-      restaurant.geofenceRadiusMeters > 0;
+      Number.isFinite(centerLat) &&
+      Number.isFinite(centerLng) &&
+      Number.isFinite(radiusM) &&
+      radiusM > 0;
 
-    if (!isSystemOwner && hasGeofence) {
+    if (!isGeofenceExempt && hasGeofence) {
       if (latitude == null || longitude == null) {
         return res.status(403).json({
           message:
@@ -137,17 +126,52 @@ export async function login(req, res) {
         });
       }
 
-      const dist = distanceInMeters(
-        Number(latitude),
-        Number(longitude),
-        restaurant.geofenceCenter.lat,
-        restaurant.geofenceCenter.lng,
-      );
+      const geo = evaluateGeofenceMatch({
+        userLat: latitude,
+        userLng: longitude,
+        centerLat,
+        centerLng,
+        radiusMeters: radiusM,
+        accuracyMeters,
+      });
 
-      if (Number.isNaN(dist) || dist > restaurant.geofenceRadiusMeters) {
+      // eslint-disable-next-line no-console
+      console.log('[auth/login geofence]', {
+        restaurantCode: restaurant.code,
+        userId: user.id,
+        distanceMeters: Number.isFinite(geo.dist) ? Math.round(geo.dist * 10) / 10 : geo.dist,
+        allowedMeters: Number.isFinite(geo.allowed) ? Math.round(geo.allowed * 10) / 10 : geo.allowed,
+        configuredRadiusMeters: radiusM,
+        slackMeters: geo.slackMeters,
+        accuracyReportedMeters: accuracyMeters,
+        accuracyBufferAppliedMeters: geo.accuracyBufferMeters,
+        center: { lat: centerLat, lng: centerLng },
+        user: { lat: geo.userLat, lng: geo.userLng },
+        ok: geo.ok,
+        reason: geo.reason,
+      });
+
+      if (!geo.ok) {
+        const distanceM = Number.isFinite(geo.dist) ? Math.round(geo.dist) : null;
+
+        let message =
+          'You are outside the allowed radius for this restaurant. Please move closer to the restaurant and try again.';
+        if (distanceM != null && distanceM > 500) {
+          message =
+            `Your device is about ${(distanceM / 1000).toFixed(1)} km from the map pin saved for this restaurant (allowed about ${Math.round(radiusM)} m). ` +
+            'That usually means the saved location is wrong, not your GPS. Ask a manager: Management → Login location restriction → stand at the venue → “Use my current location” → Save.';
+        }
+
         return res.status(403).json({
-          message:
-            'You are outside the allowed radius for this restaurant. Please move closer to the restaurant and try again.',
+          message,
+          code: 'GEOFENCE_OUTSIDE',
+          geofenceHint: {
+            distanceMeters: distanceM,
+            allowedMeters: Number.isFinite(geo.allowed) ? Math.round(geo.allowed) : null,
+            configuredRadiusMeters: radiusM,
+            centerLat,
+            centerLng,
+          },
         });
       }
     }

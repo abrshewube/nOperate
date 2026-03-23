@@ -2,21 +2,45 @@
 
 @layer base {
   :root {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Inter", system-ui, sans-serif;
+    font-family: "Roboto", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    --ease-out-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-ui: 220ms;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a,
+    button {
+      transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+      transition-duration: var(--duration-ui);
+      transition-timing-function: var(--ease-out-smooth);
+    }
   }
 
   body {
     margin: 0;
     min-width: 320px;
     min-height: 100vh;
-    background: #ffffff;
-    color: #1f2937;
+    color: #1c1917;
+    background-color: #fafaf9;
+    background-image:
+      radial-gradient(ellipse 120% 70% at 50% -25%, rgba(251, 191, 36, 0.16), transparent 52%),
+      radial-gradient(ellipse 65% 45% at 100% 15%, rgba(253, 230, 138, 0.14), transparent 48%),
+      radial-gradient(ellipse 55% 40% at 0% 75%, rgba(214, 211, 209, 0.22), transparent 46%),
+      linear-gradient(168deg, #fafaf9 0%, #fffbeb 38%, #f5f5f4 72%, #fafaf9 100%);
+    background-attachment: fixed;
+  }
+
+  @supports not (background-attachment: fixed) {
+    body {
+      background-attachment: scroll;
+    }
   }
 
   #root {
     min-height: 100vh;
+    isolation: isolate;
   }
 
   * {
@@ -42,4 +66,3 @@
     background-color: rgba(163, 163, 163, 0.5);
   }
 }
-

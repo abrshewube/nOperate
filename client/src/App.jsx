@@ -163,6 +163,8 @@ function App() {
               allowedRoles={[
                 USER_ROLES.INVENTORY_MANAGER,
                 USER_ROLES.RESTAURANT_MANAGER,
+                USER_ROLES.RESTAURANT_OWNER,
+                USER_ROLES.SUPERVISOR,
                 USER_ROLES.EXECUTIVE,
                 USER_ROLES.KITCHEN_MANAGER,
               ]}

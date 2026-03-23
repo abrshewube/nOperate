@@ -3,23 +3,7 @@ import { Task, TASK_STATUS } from '../models/task.model.js';
 import { Restaurant } from '../models/restaurant.model.js';
 import { User } from '../models/user.model.js';
 import { generateDailyTasksFromTemplates } from './taskTemplate.controller.js';
-
-// Haversine distance between two coordinates in meters
-function distanceInMeters(lat1, lon1, lat2, lon2) {
-  const toRad = (val) => (val * Math.PI) / 180;
-  const R = 6371000;
-
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) *
-      Math.cos(toRad(lat2)) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
-}
+import { evaluateGeofenceMatch } from '../utils/geofence.js';
 
 // GET /api/tasks/my?date=YYYY-MM-DD
 export async function listMyTasks(req, res) {
@@ -150,7 +134,7 @@ export async function completeTask(req, res) {
   try {
     const { restaurantId, id: userId } = req.user;
     const { id } = req.params;
-    const { latitude, longitude } = req.body || {};
+    const { latitude, longitude, accuracyMeters } = req.body || {};
 
     const task = await Task.findOne({
       _id: id,
@@ -166,13 +150,17 @@ export async function completeTask(req, res) {
     if (task.requiresQrScan) {
       const restaurant = await Restaurant.findById(restaurantId);
 
+      const centerLat = Number(restaurant?.geofenceCenter?.lat);
+      const centerLng = Number(restaurant?.geofenceCenter?.lng);
+      const radiusM = Number(restaurant?.geofenceRadiusMeters);
       const hasGeofence =
         restaurant &&
         restaurant.geofenceEnabled &&
         restaurant.geofenceCenter &&
-        typeof restaurant.geofenceCenter.lat === 'number' &&
-        typeof restaurant.geofenceCenter.lng === 'number' &&
-        restaurant.geofenceRadiusMeters > 0;
+        Number.isFinite(centerLat) &&
+        Number.isFinite(centerLng) &&
+        Number.isFinite(radiusM) &&
+        radiusM > 0;
 
       if (hasGeofence) {
         if (latitude == null || longitude == null) {
@@ -182,14 +170,31 @@ export async function completeTask(req, res) {
           });
         }
 
-        const dist = distanceInMeters(
-          Number(latitude),
-          Number(longitude),
-          restaurant.geofenceCenter.lat,
-          restaurant.geofenceCenter.lng,
-        );
+        const geo = evaluateGeofenceMatch({
+          userLat: latitude,
+          userLng: longitude,
+          centerLat,
+          centerLng,
+          radiusMeters: radiusM,
+          accuracyMeters,
+        });
 
-        if (Number.isNaN(dist) || dist > restaurant.geofenceRadiusMeters) {
+        // eslint-disable-next-line no-console
+        console.log('[tasks/complete geofence]', {
+          taskId: task.id,
+          distanceMeters: Number.isFinite(geo.dist) ? Math.round(geo.dist * 10) / 10 : geo.dist,
+          allowedMeters: Number.isFinite(geo.allowed) ? Math.round(geo.allowed * 10) / 10 : geo.allowed,
+          configuredRadiusMeters: radiusM,
+          slackMeters: geo.slackMeters,
+          accuracyReportedMeters: accuracyMeters,
+          accuracyBufferAppliedMeters: geo.accuracyBufferMeters,
+          center: { lat: centerLat, lng: centerLng },
+          user: { lat: geo.userLat, lng: geo.userLng },
+          ok: geo.ok,
+          reason: geo.reason,
+        });
+
+        if (!geo.ok) {
           return res.status(403).json({
             message:
               'You are outside the allowed area to complete this checklist item. Please move closer to the restaurant and try again.',

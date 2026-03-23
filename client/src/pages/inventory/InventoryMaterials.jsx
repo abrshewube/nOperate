@@ -10,8 +10,12 @@ import { fetchUnits } from '../../services/unitsApi.js';
 import { useAuth } from '../../hooks/useAuth.js';
 
 const inputClass =
-  'w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none';
-const labelClass = 'block text-[11px] font-semibold uppercase tracking-wide text-gray-700';
+  'w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-medium text-stone-900 placeholder:text-stone-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none';
+const labelClass = 'block text-sm font-medium text-stone-800';
+const cardClass =
+  'rounded-3xl border border-stone-200/90 bg-white p-5 shadow-[0_18px_45px_-12px_rgba(15,23,42,0.08)] sm:p-6';
+const btnPrimary =
+  'rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-amber-500/20 hover:from-amber-600 hover:to-amber-700 disabled:opacity-70';
 
 export default function InventoryMaterials() {
   const { token } = useAuth();
@@ -70,11 +74,11 @@ export default function InventoryMaterials() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-3xl border border-gray-200 bg-white/95 p-5 sm:p-6 shadow-lg shadow-gray-200/50">
-        <h2 className="text-lg font-bold text-gray-900">Material stock</h2>
-        <p className="mt-1 text-sm text-gray-600">
-          Raw materials and ingredients (e.g. chicken, spices). Not finished dishes like doro wot.
+    <div className="space-y-8 pb-12">
+      <div className={cardClass}>
+        <h2 className="text-lg font-semibold text-stone-900">Material stock</h2>
+        <p className="mt-1 text-sm text-stone-600">
+          Raw ingredients and supplies — not finished dishes.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4 max-w-md">
@@ -130,72 +134,68 @@ export default function InventoryMaterials() {
               onChange={handleChange}
             />
           </div>
-          <button
-            type="submit"
-            disabled={createMutation.isPending}
-            className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-500/25 hover:from-emerald-600 hover:to-teal-700 disabled:opacity-70"
-          >
+          <button type="submit" disabled={createMutation.isPending} className={btnPrimary}>
             {createMutation.isPending ? 'Adding…' : 'Add material'}
           </button>
         </form>
       </div>
 
-      <div className="rounded-3xl border border-gray-200 bg-white/95 p-5 sm:p-6 shadow-lg shadow-gray-200/50">
-        <h3 className="text-base font-bold text-gray-900">Current materials</h3>
-        {materialsQuery.isLoading && <p className="mt-3 text-sm text-gray-500">Loading…</p>}
+      <div className={cardClass}>
+        <h3 className="text-base font-semibold text-stone-900">Current materials</h3>
+        {materialsQuery.isLoading && <p className="mt-3 text-sm text-stone-500">Loading…</p>}
         {materialsQuery.isError && (
           <p className="mt-3 text-sm text-red-600">Could not load materials.</p>
         )}
         {!materialsQuery.isLoading && !materialsQuery.isError && (
-          <div className="mt-4 overflow-x-auto">
+          <div className="mt-4 overflow-x-auto rounded-xl border border-stone-100">
             <table className="min-w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-200 bg-gray-50/80">
-                  <th className="py-2.5 px-3 text-[11px] font-semibold uppercase text-gray-600 text-left">
+                <tr className="border-b border-stone-200 bg-stone-50/90">
+                  <th className="py-3 px-3 text-left text-xs font-medium uppercase tracking-wide text-stone-500">
                     Material
                   </th>
-                  <th className="py-2.5 px-3 text-[11px] font-semibold uppercase text-gray-600 text-left">
+                  <th className="py-3 px-3 text-left text-xs font-medium uppercase tracking-wide text-stone-500">
                     Unit
                   </th>
-                  <th className="py-2.5 px-3 text-[11px] font-semibold uppercase text-gray-600 text-right">
+                  <th className="py-3 px-3 text-right text-xs font-medium uppercase tracking-wide text-stone-500">
                     Stock
                   </th>
-                  <th className="py-2.5 px-3 text-[11px] font-semibold uppercase text-gray-600 text-right">
+                  <th className="py-3 px-3 text-right text-xs font-medium uppercase tracking-wide text-stone-500">
                     Adjust
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-stone-100">
                 {materials.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-8 text-center text-gray-500">
+                    <td colSpan={4} className="py-10 text-center text-stone-500">
                       No materials yet. Add one above.
                     </td>
                   </tr>
                 ) : (
                   materials.map((m) => (
-                    <tr key={m._id || m.id} className="hover:bg-gray-50/50">
-                      <td className="py-2.5 px-3 font-medium text-gray-900">{m.name}</td>
-                      <td className="py-2.5 px-3 text-gray-600">{m.unit || 'unit'}</td>
+                    <tr key={m._id || m.id} className="bg-white hover:bg-stone-50/80">
+                      <td className="py-2.5 px-3 font-medium text-stone-900">{m.name}</td>
+                      <td className="py-2.5 px-3 text-stone-600">{m.unit || 'unit'}</td>
                       <td className="py-2.5 px-3 text-right">
                         <span
                           className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
                             (m.stockQuantity ?? 0) === 0
                               ? 'bg-red-100 text-red-700'
                               : (m.stockQuantity ?? 0) < 5
-                                ? 'bg-amber-100 text-amber-700'
-                                : 'bg-emerald-100 text-emerald-700'
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-emerald-100 text-emerald-800'
                           }`}
                         >
                           {m.stockQuantity ?? 0} {m.unit || 'unit'}
                         </span>
                       </td>
                       <td className="py-2.5 px-3 text-right">
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="flex flex-wrap items-center justify-end gap-2">
                           <input
                             type="number"
                             min="0"
-                            className="w-20 rounded-lg border border-gray-300 px-2 py-1 text-xs"
+                            className="w-20 rounded-lg border border-stone-200 px-2 py-1 text-xs outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30"
                             placeholder="+/-"
                             value={adjust[m._id || m.id] ?? ''}
                             onChange={(e) =>
@@ -208,14 +208,14 @@ export default function InventoryMaterials() {
                           <button
                             type="button"
                             onClick={() => handleAdjust(m._id || m.id, 'in')}
-                            className="rounded-lg bg-emerald-500 px-2 py-1 text-[11px] font-bold text-white hover:bg-emerald-600"
+                            className="rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-700"
                           >
                             In
                           </button>
                           <button
                             type="button"
                             onClick={() => handleAdjust(m._id || m.id, 'out')}
-                            className="rounded-lg bg-red-500 px-2 py-1 text-[11px] font-bold text-white hover:bg-red-600"
+                            className="rounded-lg bg-red-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-red-700"
                           >
                             Out
                           </button>

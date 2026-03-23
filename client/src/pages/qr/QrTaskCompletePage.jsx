@@ -95,9 +95,19 @@ function QrTaskCompletePage() {
     if (task.requiresQrScan && navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
+          const { latitude, longitude, accuracy } = pos.coords;
+          // eslint-disable-next-line no-console
+          console.log('[nOperate QR task complete] geolocation', {
+            latitude,
+            longitude,
+            accuracyMeters: accuracy,
+          });
           completeMutation.mutate({
-            latitude: pos.coords.latitude,
-            longitude: pos.coords.longitude,
+            latitude,
+            longitude,
+            ...(accuracy != null && Number.isFinite(accuracy)
+              ? { accuracyMeters: accuracy }
+              : {}),
           });
         },
         (err) => {

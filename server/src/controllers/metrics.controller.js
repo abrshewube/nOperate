@@ -4,6 +4,8 @@ import { Task, TASK_STATUS } from '../models/task.model.js';
 import { Attendance } from '../models/attendance.model.js';
 import { Incident } from '../models/incident.model.js';
 import { User } from '../models/user.model.js';
+import { Dish } from '../models/dish.model.js';
+import { InventoryItem } from '../models/inventoryItem.model.js';
 
 // GET /api/metrics/restaurant/overview
 export async function restaurantOverview(req, res) {
@@ -15,27 +17,81 @@ export async function restaurantOverview(req, res) {
     const endToday = endOfDay(today);
     const sevenDaysAgo = subDays(startToday, 6);
 
-    const [staffCount, activeOrders, completedTasksToday, attendanceToday, incidentsToday] =
-      await Promise.all([
-        User.countDocuments({ restaurant: restaurantId, isActive: true }),
-        Order.countDocuments({
+    const [
+      staffCount,
+      activeOrders,
+      completedTasksToday,
+      attendanceToday,
+      incidentsToday,
+      ordersReady,
+      ordersInPrep,
+      tasksPendingToday,
+      menuItemsCount,
+      materialsCount,
+      lowStockDishes,
+      lowStockMaterials,
+    ] = await Promise.all([
+      User.countDocuments({ restaurant: restaurantId, isActive: true }),
+      Order.countDocuments({
+        restaurant: restaurantId,
+        status: { $ne: ORDER_STATUS.SERVED },
+      }),
+      Task.countDocuments({
+        restaurant: restaurantId,
+        status: TASK_STATUS.COMPLETED,
+        completedAt: { $gte: startToday, $lte: endToday },
+      }),
+      Attendance.countDocuments({
+        restaurant: restaurantId,
+        shiftDate: { $gte: startToday, $lte: endToday },
+      }),
+      Incident.countDocuments({
+        restaurant: restaurantId,
+        createdAt: { $gte: startToday, $lte: endToday },
+      }),
+      Order.countDocuments({
+        restaurant: restaurantId,
+        status: ORDER_STATUS.READY,
+      }),
+      Order.countDocuments({
+        restaurant: restaurantId,
+        status: { $in: [ORDER_STATUS.PENDING, ORDER_STATUS.IN_PROGRESS] },
+      }),
+      Task.countDocuments({
+        restaurant: restaurantId,
+        status: TASK_STATUS.PENDING,
+        scheduledFor: { $gte: startToday, $lte: endToday },
+      }),
+      Dish.countDocuments({ restaurant: restaurantId, isActive: true }),
+      InventoryItem.countDocuments({ restaurant: restaurantId, isActive: true }),
+      Dish.countDocuments({
+        restaurant: restaurantId,
+        isActive: true,
+        stockQuantity: { $lt: 5 },
+      }),
+      InventoryItem.countDocuments({
+        restaurant: restaurantId,
+        isActive: true,
+        stockQuantity: { $lt: 5 },
+      }),
+    ]);
+
+    const revenueAgg = await Order.aggregate([
+      {
+        $match: {
           restaurant: restaurantId,
-          status: { $ne: ORDER_STATUS.SERVED },
-        }),
-        Task.countDocuments({
-          restaurant: restaurantId,
-          status: TASK_STATUS.COMPLETED,
-          completedAt: { $gte: startToday, $lte: endToday },
-        }),
-        Attendance.countDocuments({
-          restaurant: restaurantId,
-          shiftDate: { $gte: startToday, $lte: endToday },
-        }),
-        Incident.countDocuments({
-          restaurant: restaurantId,
-          createdAt: { $gte: startToday, $lte: endToday },
-        }),
-      ]);
+          status: ORDER_STATUS.SERVED,
+          servedAt: { $gte: startToday, $lte: endToday },
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          total: { $sum: { $ifNull: ['$totalPrice', 0] } },
+        },
+      },
+    ]);
+    const revenueToday = revenueAgg[0]?.total ?? 0;
 
     const incidentsLast7 = await Incident.aggregate([
       {
@@ -60,6 +116,14 @@ export async function restaurantOverview(req, res) {
       attendanceToday,
       incidentsToday,
       incidentsLast7,
+      ordersReady,
+      ordersInPrep,
+      tasksPendingToday,
+      menuItemsCount,
+      materialsCount,
+      lowStockDishes,
+      lowStockMaterials,
+      revenueToday,
     });
   } catch (err) {
     // eslint-disable-next-line no-console
