@@ -16,6 +16,18 @@ export const ENV = {
   GEOFENCE_SLACK_METERS: num(process.env.GEOFENCE_SLACK_METERS, 50),
   /** Cap on how much device-reported accuracy widens the allowed circle (meters). */
   GEOFENCE_MAX_ACCURACY_BUFFER_METERS: num(process.env.GEOFENCE_MAX_ACCURACY_BUFFER_METERS, 150),
+  /**
+   * DigitalOcean Spaces (S3-compatible). Prefer env in production; fallbacks for local dev only.
+   * Rotate keys if they were ever exposed.
+   */
+  SPACES_ENDPOINT: process.env.SPACES_ENDPOINT || 'https://fra1.digitaloceanspaces.com',
+  SPACES_REGION: process.env.SPACES_REGION || 'fra1',
+  SPACES_KEY: process.env.SPACES_KEY || 'DO00ZK6FZAZRC4Y6MFP4',
+  SPACES_SECRET:
+    process.env.SPACES_SECRET || 'hvJt+JJamv5WZbj/rVNbhQ7xToo6Zs1CjJeoA/ddfjQ',
+  SPACES_BUCKET: process.env.SPACES_BUCKET || 'ourmela',
+  SPACES_PUBLIC_BASE_URL:
+    process.env.SPACES_PUBLIC_BASE_URL || 'https://ourmela.fra1.digitaloceanspaces.com',
 };
 
 

@@ -16,6 +16,7 @@ import dishRoutes from './routes/dish.routes.js';
 import inventoryRoutes from './routes/inventory.routes.js';
 import unitRoutes from './routes/unit.routes.js';
 import taskTemplateRoutes from './routes/taskTemplate.routes.js';
+import trainingRoutes from './routes/training.routes.js';
 
 async function bootstrap() {
   await connectDB();
@@ -48,6 +49,7 @@ async function bootstrap() {
   app.use('/api/dishes', dishRoutes);
   app.use('/api/inventory-items', inventoryRoutes);
   app.use('/api/units', unitRoutes);
+  app.use('/api/training', trainingRoutes);
 
   app.listen(ENV.PORT, () => {
     // eslint-disable-next-line no-console

@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom';
+import { Outlet, Route, Routes } from 'react-router-dom';
 import './App.css';
 import AppLayout from './layouts/AppLayout.jsx';
 import RestaurantPortalLanding from './pages/portal/RestaurantPortalLanding.jsx';
@@ -20,9 +20,22 @@ import InventoryMaterials from './pages/inventory/InventoryMaterials.jsx';
 import InventoryUnits from './pages/inventory/InventoryUnits.jsx';
 import QrTaskCompletePage from './pages/qr/QrTaskCompletePage.jsx';
 import QrScanPage from './pages/team/QrScanPage.jsx';
+import TeamTrainingListPage from './pages/team/TeamTrainingListPage.jsx';
+import TeamTrainingCoursePage from './pages/team/TeamTrainingCoursePage.jsx';
+import TrainingSupervisorHubPage from './pages/management/TrainingSupervisorHubPage.jsx';
+import TrainingCourseEditorPage from './pages/management/TrainingCourseEditorPage.jsx';
 import NotFound from './pages/system/NotFound.jsx';
 import ProtectedRoute from './components/auth/ProtectedRoute.jsx';
 import { USER_ROLES } from './constants/roles.js';
+
+const MANAGEMENT_HOME_ROLES = [
+  USER_ROLES.RESTAURANT_OWNER,
+  USER_ROLES.EXECUTIVE,
+  USER_ROLES.RESTAURANT_MANAGER,
+  USER_ROLES.SUPERVISOR,
+  USER_ROLES.KITCHEN_MANAGER,
+  USER_ROLES.INVENTORY_MANAGER,
+];
 
 function App() {
   return (
@@ -101,47 +114,70 @@ function App() {
         }
       />
       <Route
+        path="/team/training"
+        element={
+          <AppLayout>
+            <ProtectedRoute
+              allowedRoles={[
+                USER_ROLES.WAITER,
+                USER_ROLES.BARISTA,
+                USER_ROLES.CHEF,
+                USER_ROLES.CLEANER,
+                USER_ROLES.KITCHEN_MANAGER,
+                USER_ROLES.INVENTORY_MANAGER,
+              ]}
+            >
+              <TeamTrainingListPage />
+            </ProtectedRoute>
+          </AppLayout>
+        }
+      />
+      <Route
+        path="/team/training/:courseId"
+        element={
+          <AppLayout>
+            <ProtectedRoute
+              allowedRoles={[
+                USER_ROLES.WAITER,
+                USER_ROLES.BARISTA,
+                USER_ROLES.CHEF,
+                USER_ROLES.CLEANER,
+                USER_ROLES.KITCHEN_MANAGER,
+                USER_ROLES.INVENTORY_MANAGER,
+              ]}
+            >
+              <TeamTrainingCoursePage />
+            </ProtectedRoute>
+          </AppLayout>
+        }
+      />
+      <Route
         path="/management"
         element={
           <AppLayout>
-            <ProtectedRoute
-              allowedRoles={[
-                USER_ROLES.RESTAURANT_OWNER,
-                USER_ROLES.EXECUTIVE,
-                USER_ROLES.RESTAURANT_MANAGER,
-                USER_ROLES.SUPERVISOR,
-                USER_ROLES.KITCHEN_MANAGER,
-                USER_ROLES.INVENTORY_MANAGER,
-              ]}
-            >
+            <Outlet />
+          </AppLayout>
+        }
+      >
+        <Route
+          index
+          element={
+            <ProtectedRoute allowedRoles={MANAGEMENT_HOME_ROLES}>
               <ManagementHome />
             </ProtectedRoute>
-          </AppLayout>
-        }
-      />
-      <Route
-        path="/management/attendance"
-        element={
-          <AppLayout>
-            <ProtectedRoute
-              allowedRoles={[
-                USER_ROLES.RESTAURANT_OWNER,
-                USER_ROLES.EXECUTIVE,
-                USER_ROLES.RESTAURANT_MANAGER,
-                USER_ROLES.SUPERVISOR,
-                USER_ROLES.KITCHEN_MANAGER,
-                USER_ROLES.INVENTORY_MANAGER,
-              ]}
-            >
+          }
+        />
+        <Route
+          path="attendance"
+          element={
+            <ProtectedRoute allowedRoles={MANAGEMENT_HOME_ROLES}>
               <StaffAttendanceInsightsPage />
             </ProtectedRoute>
-          </AppLayout>
-        }
-      />
-      <Route
-        path="/management/qr"
-        element={
-          <AppLayout>
+          }
+        />
+        <Route
+          path="qr"
+          element={
             <ProtectedRoute
               allowedRoles={[
                 USER_ROLES.RESTAURANT_OWNER,
@@ -152,9 +188,25 @@ function App() {
             >
               <QrGeneratorPage />
             </ProtectedRoute>
-          </AppLayout>
-        }
-      />
+          }
+        />
+        <Route
+          path="training"
+          element={
+            <ProtectedRoute allowedRoles={[USER_ROLES.SUPERVISOR]}>
+              <TrainingSupervisorHubPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="training/:courseId"
+          element={
+            <ProtectedRoute allowedRoles={[USER_ROLES.SUPERVISOR]}>
+              <TrainingCourseEditorPage />
+            </ProtectedRoute>
+          }
+        />
+      </Route>
       <Route
         path="/inventory"
         element={

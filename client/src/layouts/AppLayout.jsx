@@ -91,7 +91,11 @@ function AppLayout({ children }) {
     }
 
     if (r === USER_ROLES.SUPERVISOR) {
-      return [{ to: '/management', label: 'Management' }, { to: '/inventory', label: 'Inventory' }];
+      return [
+        { to: '/management', label: 'Management' },
+        { to: '/management/training', label: 'Training' },
+        { to: '/inventory', label: 'Inventory' },
+      ];
     }
 
     if (r === USER_ROLES.KITCHEN_MANAGER) {
@@ -100,6 +104,7 @@ function AppLayout({ children }) {
         { to: '/kitchen/tracker', label: 'Kitchen' },
         { to: '/inventory', label: 'Inventory' },
         { to: '/team', label: 'Team' },
+        { to: '/team/training', label: 'Training' },
       ];
     }
 
@@ -107,10 +112,14 @@ function AppLayout({ children }) {
       return [
         { to: '/inventory', label: 'Inventory' },
         { to: '/management', label: 'Management' },
+        { to: '/team/training', label: 'Training' },
       ];
     }
 
-    const links = [{ to: '/team', label: 'Team' }];
+    const links = [
+      { to: '/team', label: 'Team' },
+      { to: '/team/training', label: 'Training' },
+    ];
     if (r === USER_ROLES.WAITER) {
       links.push({ to: '/waiter/orders', label: 'Orders' });
     }

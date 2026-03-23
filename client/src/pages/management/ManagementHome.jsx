@@ -103,6 +103,15 @@ function ManagementHome() {
               <span className="text-stone-400"> · </span>
               Supervise operations, staff, and venue settings from one place.
             </p>
+            {user?.role === USER_ROLES.SUPERVISOR && (
+              <Link
+                to="/management/training"
+                className="mt-3 inline-flex items-center gap-2 rounded-xl border border-amber-300/70 bg-amber-50/90 px-4 py-2.5 text-sm font-semibold text-amber-900 shadow-sm transition hover:border-amber-400 hover:bg-amber-100/90"
+              >
+                <span className="text-lg leading-none">📚</span>
+                Training studio — courses, lessons &amp; assignments
+              </Link>
+            )}
           </div>
           <div className="flex shrink-0 items-center gap-3 rounded-2xl border border-amber-200/70 bg-white/80 px-4 py-3 shadow-sm backdrop-blur-sm">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
