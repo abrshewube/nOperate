@@ -1,27 +1,11 @@
 import { startOfDay } from 'date-fns';
 import { Attendance } from '../models/attendance.model.js';
 import { Restaurant } from '../models/restaurant.model.js';
+import { User } from '../models/user.model.js';
+import { parseTimeToMinutes } from '../utils/shiftTime.js';
 
 function getShiftDate() {
   return startOfDay(new Date());
-}
-
-function parseTimeToMinutes(timeStr) {
-  if (typeof timeStr !== 'string' || !timeStr.includes(':')) return null;
-  const [hStr, mStr] = timeStr.split(':');
-  const hours = Number.parseInt(hStr, 10);
-  const minutes = Number.parseInt(mStr, 10);
-  if (
-    Number.isNaN(hours) ||
-    Number.isNaN(minutes) ||
-    hours < 0 ||
-    hours > 23 ||
-    minutes < 0 ||
-    minutes > 59
-  ) {
-    return null;
-  }
-  return hours * 60 + minutes;
 }
 
 // POST /api/attendance/check-in
@@ -52,16 +36,21 @@ export async function checkIn(req, res) {
 
     record.checkInAt = now;
 
-    // Compute lateness based on planned shift start for this role (if configured)
-    const restaurant = await Restaurant.findById(restaurantId).select(
-      'roleShiftSettings',
-    );
+    // Planned start: employee override, else role default (if configured)
+    const [restaurant, shiftUser] = await Promise.all([
+      Restaurant.findById(restaurantId).select('roleShiftSettings'),
+      User.findById(userId).select('shiftTimeOverride'),
+    ]);
 
     const roleSettings =
       restaurant?.roleShiftSettings?.find((s) => s.role === role) || null;
 
-    const plannedStartMinutes = roleSettings
-      ? parseTimeToMinutes(roleSettings.checkInTime)
+    const overrideIn = shiftUser?.shiftTimeOverride?.checkInTime?.trim() || '';
+    const roleIn = roleSettings?.checkInTime?.trim() || '';
+    const effectiveCheckIn = overrideIn || roleIn;
+
+    const plannedStartMinutes = effectiveCheckIn
+      ? parseTimeToMinutes(effectiveCheckIn)
       : null;
 
     if (plannedStartMinutes != null) {

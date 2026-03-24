@@ -32,6 +32,11 @@ const userSchema = new mongoose.Schema(
     },
     isActive: { type: Boolean, default: true },
     lastLoginAt: { type: Date },
+    // Optional per-employee planned times (Western HH:mm). Empty = use restaurant role default.
+    shiftTimeOverride: {
+      checkInTime: { type: String, default: '' },
+      checkOutTime: { type: String, default: '' },
+    },
   },
   { timestamps: true },
 );

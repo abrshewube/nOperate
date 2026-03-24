@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../hooks/useAuth.js';
 import {
   createStaffMember,
+  updateStaffMember,
   fetchBranches,
   fetchStaff,
   fetchTaskTemplates,
@@ -153,6 +154,7 @@ function ManagementHome() {
 
       {activeTab === 'staff' && (
         <StaffTab
+          token={token}
           staffQuery={staffQuery}
           branchesQuery={branchesQuery}
           createStaffMutation={createStaffMutation}
@@ -184,12 +186,28 @@ function TabButton({ id, activeTab, onChange, icon, children }) {
   );
 }
 
-function StaffTab({ staffQuery, branchesQuery, createStaffMutation }) {
+function StaffTab({ token, staffQuery, branchesQuery, createStaffMutation }) {
+  const queryClient = useQueryClient();
+  const shiftSettingsQuery = useQuery({
+    queryKey: ['shiftSettings'],
+    queryFn: () => fetchShiftSettings(token),
+    enabled: Boolean(token),
+  });
+
+  const updateStaffMutation = useMutation({
+    mutationFn: ({ id, payload }) => updateStaffMember(token, id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['staff'] });
+    },
+  });
+
   return (
     <StaffList
       staffQuery={staffQuery}
       branchesQuery={branchesQuery}
       createStaffMutation={createStaffMutation}
+      shiftSettingsQuery={shiftSettingsQuery}
+      updateStaffMutation={updateStaffMutation}
     />
   );
 }
@@ -528,7 +546,7 @@ function SettingsShiftSection({
         <div className="min-w-0">
           <h2 className="text-lg font-bold text-gray-900">Shift times by role</h2>
           <p className="mt-1 text-sm leading-relaxed text-stone-600">
-            Planned check-in and check-out per role. Displayed in Ethiopian time (6 hours behind Western).
+            Default planned check-in and check-out per role. Displayed in Ethiopian time (6 hours behind Western). Individual staff can override in the Staff tab.
           </p>
         </div>
       </header>
@@ -583,7 +601,7 @@ function SettingsShiftSection({
               <button type="submit" disabled={saveShiftSettingsMutation.isPending} className="rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-amber-500/25 hover:from-amber-600 hover:to-amber-700 disabled:opacity-70 transition-all">
                 {saveShiftSettingsMutation.isPending ? 'Saving…' : 'Save shift times'}
               </button>
-              <span className="text-xs text-stone-500">Applies to attendance expectations for each role.</span>
+              <span className="text-xs text-stone-500">Defaults for attendance; use Staff → Shift override for per-person times.</span>
             </div>
           </form>
         )}
@@ -624,8 +642,214 @@ function SettingsQrSection() {
   );
 }
 
-function StaffList({ staffQuery, branchesQuery, createStaffMutation }) {
+function getRoleShiftSettings(role, shiftSettings) {
+  const list = shiftSettings || [];
+  return (
+    list.find((s) => s.role === role) || {
+      role,
+      checkInTime: '',
+      checkOutTime: '',
+    }
+  );
+}
+
+function getEffectiveShift(member, roleDefaults) {
+  const ov = member.shiftTimeOverride || {};
+  const inT = ov.checkInTime?.trim()
+    ? ov.checkInTime.trim()
+    : roleDefaults.checkInTime;
+  const outT = ov.checkOutTime?.trim()
+    ? ov.checkOutTime.trim()
+    : roleDefaults.checkOutTime;
+  const hasCustom = Boolean(
+    ov.checkInTime?.trim() || ov.checkOutTime?.trim(),
+  );
+  return { inT, outT, hasCustom };
+}
+
+function formatEthiopianShiftCell(western) {
+  if (!western || !String(western).trim()) return '—';
+  return westernToEthiopianTime(String(western).trim());
+}
+
+function EditStaffShiftModal({
+  member,
+  shiftSettings,
+  onClose,
+  updateStaffMutation,
+}) {
+  const roleDefaults = getRoleShiftSettings(member.role, shiftSettings);
+  const [checkInEth, setCheckInEth] = useState('');
+  const [checkOutEth, setCheckOutEth] = useState('');
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const ov = member.shiftTimeOverride || {};
+    setCheckInEth(
+      ov.checkInTime?.trim()
+        ? westernToEthiopianTime(ov.checkInTime.trim())
+        : '',
+    );
+    setCheckOutEth(
+      ov.checkOutTime?.trim()
+        ? westernToEthiopianTime(ov.checkOutTime.trim())
+        : '',
+    );
+    setError(null);
+  }, [member]);
+
+  const inputClass =
+    'w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-900 placeholder:text-gray-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none transition-all';
+  const labelClass =
+    'block text-[11px] font-semibold uppercase tracking-wide text-gray-700';
+
+  const defaultInEth = roleDefaults.checkInTime
+    ? westernToEthiopianTime(roleDefaults.checkInTime)
+    : '';
+  const defaultOutEth = roleDefaults.checkOutTime
+    ? westernToEthiopianTime(roleDefaults.checkOutTime)
+    : '';
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    setError(null);
+    const payload = {
+      shiftTimeOverride: {
+        checkInTime: checkInEth.trim()
+          ? ethiopianToWesternTime(checkInEth)
+          : '',
+        checkOutTime: checkOutEth.trim()
+          ? ethiopianToWesternTime(checkOutEth)
+          : '',
+      },
+    };
+    const id = member._id || member.id;
+    updateStaffMutation.mutate(
+      { id, payload },
+      {
+        onSuccess: () => onClose(),
+        onError: (mutationError) => {
+          setError(
+            mutationError?.response?.data?.message ||
+              'Could not save shift times.',
+          );
+        },
+      },
+    );
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-gray-200 bg-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-labelledby="edit-shift-title"
+      >
+        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+          <h2 id="edit-shift-title" className="text-lg font-bold text-gray-900">
+            Shift times for {member.fullName}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
+            aria-label="Close"
+          >
+            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form className="space-y-4 p-5" onSubmit={handleSubmit}>
+          <p className="text-sm leading-relaxed text-stone-600">
+            Times are shown in Ethiopian time (same as Settings). Leave a field empty to use the{' '}
+            <span className="font-semibold text-stone-800">role default</span> for that field.
+          </p>
+          <div className="rounded-xl border border-dashed border-stone-200 bg-stone-50/80 px-4 py-3 text-xs text-stone-600">
+            <p className="font-semibold text-stone-800">Role defaults ({member.role?.replace('_', ' ')})</p>
+            <p className="mt-1">
+              Check-in: {defaultInEth || '—'} · Check-out: {defaultOutEth || '—'}
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className={labelClass} htmlFor="staff-shift-in">
+              Custom check-in (optional)
+            </label>
+            <input
+              id="staff-shift-in"
+              type="time"
+              className={inputClass}
+              value={checkInEth}
+              onChange={(e) => {
+                setCheckInEth(e.target.value);
+                setError(null);
+              }}
+              aria-label="Custom check-in Ethiopian time"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className={labelClass} htmlFor="staff-shift-out">
+              Custom check-out (optional)
+            </label>
+            <input
+              id="staff-shift-out"
+              type="time"
+              className={inputClass}
+              value={checkOutEth}
+              onChange={(e) => {
+                setCheckOutEth(e.target.value);
+                setError(null);
+              }}
+              aria-label="Custom check-out Ethiopian time"
+            />
+          </div>
+
+          {error && (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+              <p className="text-sm font-medium text-red-800" role="alert">
+                {error}
+              </p>
+            </div>
+          )}
+
+          <div className="flex gap-3 pt-1">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 rounded-xl border border-gray-300 bg-white py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={updateStaffMutation.isPending}
+              className="flex-1 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 py-2.5 text-sm font-bold text-white shadow-lg shadow-amber-500/25 transition-all hover:from-amber-600 hover:to-amber-700 disabled:opacity-70"
+            >
+              {updateStaffMutation.isPending ? 'Saving…' : 'Save'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function StaffList({
+  staffQuery,
+  branchesQuery,
+  createStaffMutation,
+  shiftSettingsQuery,
+  updateStaffMutation,
+}) {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingShiftMember, setEditingShiftMember] = useState(null);
 
   if (staffQuery.isLoading) {
     return (
@@ -659,7 +883,7 @@ function StaffList({ staffQuery, branchesQuery, createStaffMutation }) {
                 <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-stone-500">Staff</p>
                 <h2 className="mt-0.5 text-xl font-bold tracking-tight text-gray-900">Team directory</h2>
                 <p className="mt-1 max-w-xl text-sm leading-relaxed text-stone-600">
-                  PIN accounts by role and branch. Active members appear in team apps and attendance.
+                  PIN accounts by role and branch. Planned shift times default by role (Settings); you can set per-person overrides here.
                 </p>
               </div>
             </div>
@@ -683,12 +907,18 @@ function StaffList({ staffQuery, branchesQuery, createStaffMutation }) {
         </div>
 
         <div className="divide-y divide-stone-100">
-          {staff.map((member) => (
+          {staff.map((member) => {
+            const roleDefaults = getRoleShiftSettings(
+              member.role,
+              shiftSettingsQuery.data?.shiftSettings,
+            );
+            const effective = getEffectiveShift(member, roleDefaults);
+            return (
             <div
               key={member._id || member.id}
-              className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-amber-50/40 sm:flex-row sm:items-center sm:gap-4 sm:px-8"
+              className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-amber-50/40 sm:flex-row sm:items-start sm:justify-between sm:gap-4 sm:px-8"
             >
-              <div className="flex min-w-0 flex-1 items-center gap-4">
+              <div className="flex min-w-0 flex-1 items-start gap-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-amber-50 text-sm font-bold text-amber-900 ring-2 ring-white shadow-sm">
                   {(member.fullName || '?').charAt(0)}
                 </div>
@@ -699,19 +929,42 @@ function StaffList({ staffQuery, branchesQuery, createStaffMutation }) {
                     <span className="text-stone-300"> · </span>
                     {member.branchName || 'Main branch'}
                   </p>
+                  <p className="mt-1 text-xs text-stone-600">
+                    <span className="font-medium text-stone-700">Planned (Ethiopian): </span>
+                    {effective.inT || effective.outT ? (
+                      <>
+                        {formatEthiopianShiftCell(effective.inT)} – {formatEthiopianShiftCell(effective.outT)}
+                        {effective.hasCustom ? (
+                          <span className="ml-1.5 font-semibold text-amber-800">(custom)</span>
+                        ) : null}
+                      </>
+                    ) : (
+                      <span className="text-stone-500">Not set (configure role in Settings)</span>
+                    )}
+                  </p>
                 </div>
               </div>
-              <span
-                className={`self-start rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide sm:self-center ${
-                  member.isActive
-                    ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
-                    : 'border-2 border-gray-200 bg-stone-100 text-stone-600'
-                }`}
-              >
-                {member.isActive ? 'Active' : 'Inactive'}
-              </span>
+              <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() => setEditingShiftMember(member)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-violet-900 transition hover:bg-violet-100"
+                >
+                  Shift override
+                </button>
+                <span
+                  className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide ${
+                    member.isActive
+                      ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
+                      : 'border-2 border-gray-200 bg-stone-100 text-stone-600'
+                  }`}
+                >
+                  {member.isActive ? 'Active' : 'Inactive'}
+                </span>
+              </div>
             </div>
-          ))}
+            );
+          })}
 
           {staff.length === 0 && (
             <div className="px-5 py-14 text-center sm:px-8">
@@ -737,6 +990,14 @@ function StaffList({ staffQuery, branchesQuery, createStaffMutation }) {
         branchesQuery={branchesQuery}
         createStaffMutation={createStaffMutation}
         onClose={() => setIsModalOpen(false)}
+      />
+    )}
+    {editingShiftMember && (
+      <EditStaffShiftModal
+        member={editingShiftMember}
+        shiftSettings={shiftSettingsQuery.data?.shiftSettings || []}
+        onClose={() => setEditingShiftMember(null)}
+        updateStaffMutation={updateStaffMutation}
       />
     )}
     </>

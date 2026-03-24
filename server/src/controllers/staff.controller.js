@@ -1,4 +1,5 @@
 import { User } from '../models/user.model.js';
+import { isValidShiftTimeOrEmpty } from '../utils/shiftTime.js';
 
 // GET /api/staff
 export async function listStaff(req, res) {
@@ -9,7 +10,7 @@ export async function listStaff(req, res) {
       restaurant: restaurantId,
     })
       .sort({ createdAt: -1 })
-      .select('fullName role branchName isActive createdAt');
+      .select('fullName role branchName isActive createdAt shiftTimeOverride');
 
     return res.json({ items: staff });
   } catch (err) {
@@ -28,7 +29,7 @@ export async function getStaffMember(req, res) {
     const user = await User.findOne({
       _id: id,
       restaurant: restaurantId,
-    }).select('fullName role branchName isActive createdAt');
+    }).select('fullName role branchName isActive createdAt shiftTimeOverride');
 
     if (!user) {
       return res.status(404).json({ message: 'Staff member not found' });
@@ -48,7 +49,8 @@ export async function updateStaffMember(req, res) {
   try {
     const { restaurantId } = req.user;
     const { id } = req.params;
-    const { fullName, role, branchName, isActive, pin } = req.body || {};
+    const { fullName, role, branchName, isActive, pin, shiftTimeOverride } =
+      req.body || {};
 
     const user = await User.findOne({
       _id: id,
@@ -70,6 +72,37 @@ export async function updateStaffMember(req, res) {
       user.pinHash = await User.hashPin(pin);
     }
 
+    if (shiftTimeOverride !== undefined && shiftTimeOverride !== null) {
+      if (typeof shiftTimeOverride !== 'object' || Array.isArray(shiftTimeOverride)) {
+        return res.status(400).json({ message: 'shiftTimeOverride must be an object' });
+      }
+      if (!user.shiftTimeOverride) {
+        user.shiftTimeOverride = { checkInTime: '', checkOutTime: '' };
+      }
+      if ('checkInTime' in shiftTimeOverride) {
+        const v = shiftTimeOverride.checkInTime;
+        if (typeof v !== 'string') {
+          return res.status(400).json({ message: 'checkInTime must be a string' });
+        }
+        const trimmed = v.trim();
+        if (!isValidShiftTimeOrEmpty(trimmed)) {
+          return res.status(400).json({ message: 'Invalid check-in time format (use HH:mm)' });
+        }
+        user.shiftTimeOverride.checkInTime = trimmed;
+      }
+      if ('checkOutTime' in shiftTimeOverride) {
+        const v = shiftTimeOverride.checkOutTime;
+        if (typeof v !== 'string') {
+          return res.status(400).json({ message: 'checkOutTime must be a string' });
+        }
+        const trimmed = v.trim();
+        if (!isValidShiftTimeOrEmpty(trimmed)) {
+          return res.status(400).json({ message: 'Invalid check-out time format (use HH:mm)' });
+        }
+        user.shiftTimeOverride.checkOutTime = trimmed;
+      }
+    }
+
     await user.save();
 
     return res.json({
@@ -78,6 +111,7 @@ export async function updateStaffMember(req, res) {
       role: user.role,
       branchName: user.branchName,
       isActive: user.isActive,
+      shiftTimeOverride: user.shiftTimeOverride,
     });
   } catch (err) {
     // eslint-disable-next-line no-console

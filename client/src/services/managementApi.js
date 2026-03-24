@@ -64,6 +64,15 @@ export async function createStaffMember(token, payload) {
   return res.data;
 }
 
+export async function updateStaffMember(token, staffId, payload) {
+  const res = await apiClient.patch(
+    `/staff/${staffId}`,
+    payload,
+    getAuthHeaders(token),
+  );
+  return res.data;
+}
+
 // Task Template APIs
 export async function fetchTaskTemplates(token, params = {}) {
   const queryParams = new URLSearchParams(params).toString();
