@@ -35,3 +35,7 @@ test('treats whitespace as an empty override', () => {
   assert.equal(isValidShiftTimeOrEmpty('   '), true);
 });
 
+test('accepts a valid explicit shift time', () => {
+  assert.equal(isValidShiftTimeOrEmpty('18:45'), true);
+});
+
