@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { youtubeEmbedUrl } from '../src/utils/youtubeEmbed.js';
+
+const videoId = 'dQw4w9WgXcQ';
+const embedUrl = `https://www.youtube.com/embed/${videoId}`;
+
+test('converts a YouTube watch URL', () => {
+  assert.equal(youtubeEmbedUrl(`https://www.youtube.com/watch?v=${videoId}`), embedUrl);
+});
+
