@@ -9,7 +9,7 @@ const num = (v, fallback) => {
 
 export const ENV = {
   PORT: process.env.PORT || 4000,
-  MONGODB_URI: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/noperate_restaurant',
+  MONGODB_URI: process.env.MONGODB_URI || 'mongodb+srv://ourmella:ourmella@cluster0.mhcv10g.mongodb.net/nOperate?appName=Cluster0',
   JWT_SECRET: process.env.JWT_SECRET || 'change-me-inlllllh76jhfghghg54c88hffgggg-production',
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
   /** Extra meters beyond configured radius + GPS accuracy (typical GPS error ~10–40m). */
