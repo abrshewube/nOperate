@@ -10,3 +10,7 @@ test('converts a YouTube watch URL', () => {
   assert.equal(youtubeEmbedUrl(`https://www.youtube.com/watch?v=${videoId}`), embedUrl);
 });
 
+test('converts a shortened YouTube URL', () => {
+  assert.equal(youtubeEmbedUrl(`https://youtu.be/${videoId}`), embedUrl);
+});
+
