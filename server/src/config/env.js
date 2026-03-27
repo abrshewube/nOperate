@@ -9,6 +9,8 @@ const num = (v, fallback) => {
 
 export const ENV = {
   PORT: process.env.PORT || 4000,
+  CORS_ORIGINS:
+    process.env.CORS_ORIGINS || 'http://localhost:5173,https://n-operate.vercel.app',
   MONGODB_URI: process.env.MONGODB_URI || 'mongodb+srv://ourmella:ourmella@cluster0.mhcv10g.mongodb.net/nOperate?appName=Cluster0',
   JWT_SECRET: process.env.JWT_SECRET || 'change-me-inlllllh76jhfghghg54c88hffgggg-production',
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
