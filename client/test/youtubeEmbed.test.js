@@ -14,3 +14,7 @@ test('converts a shortened YouTube URL', () => {
   assert.equal(youtubeEmbedUrl(`https://youtu.be/${videoId}`), embedUrl);
 });
 
+test('preserves a valid embed target', () => {
+  assert.equal(youtubeEmbedUrl(embedUrl), embedUrl);
+});
+
