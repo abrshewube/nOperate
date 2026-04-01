@@ -22,3 +22,7 @@ test('converts a YouTube Shorts URL', () => {
   assert.equal(youtubeEmbedUrl(`https://youtube.com/shorts/${videoId}`), embedUrl);
 });
 
+test('trims surrounding whitespace from URLs', () => {
+  assert.equal(youtubeEmbedUrl(`  https://youtu.be/${videoId}  `), embedUrl);
+});
+
