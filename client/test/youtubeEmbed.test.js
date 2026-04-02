@@ -26,3 +26,9 @@ test('trims surrounding whitespace from URLs', () => {
   assert.equal(youtubeEmbedUrl(`  https://youtu.be/${videoId}  `), embedUrl);
 });
 
+test('rejects missing and unsupported URLs', () => {
+  assert.equal(youtubeEmbedUrl('https://example.com/video'), null);
+  assert.equal(youtubeEmbedUrl(''), null);
+  assert.equal(youtubeEmbedUrl(null), null);
+});
+
