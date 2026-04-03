@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { distanceInMeters, evaluateGeofenceMatch } from '../src/utils/geofence.js';
+
+const center = { centerLat: 9.0108, centerLng: 38.7613 };
+
+test('returns zero distance for identical coordinates', () => {
+  assert.equal(distanceInMeters(9.0108, 38.7613, 9.0108, 38.7613), 0);
+});
+
