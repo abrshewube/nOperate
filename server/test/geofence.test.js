@@ -9,3 +9,8 @@ test('returns zero distance for identical coordinates', () => {
   assert.equal(distanceInMeters(9.0108, 38.7613, 9.0108, 38.7613), 0);
 });
 
+test('calculates a realistic distance for nearby coordinates', () => {
+  const distance = distanceInMeters(9.0108, 38.7613, 9.0118, 38.7613);
+  assert.ok(distance > 110 && distance < 112);
+});
+
