@@ -14,3 +14,9 @@ test('calculates a realistic distance for nearby coordinates', () => {
   assert.ok(distance > 110 && distance < 112);
 });
 
+test('distance is symmetric between two points', () => {
+  const forward = distanceInMeters(9.0108, 38.7613, 9.0208, 38.7713);
+  const reverse = distanceInMeters(9.0208, 38.7713, 9.0108, 38.7613);
+  assert.ok(Math.abs(forward - reverse) < 0.000001);
+});
+
