@@ -20,3 +20,9 @@ test('distance is symmetric between two points', () => {
   assert.ok(Math.abs(forward - reverse) < 0.000001);
 });
 
+test('matches a user at the geofence center', () => {
+  const result = evaluateGeofenceMatch({ userLat: center.centerLat, userLng: center.centerLng, ...center, radiusMeters: 25 });
+  assert.equal(result.ok, true);
+  assert.equal(result.reason, 'inside');
+});
+
