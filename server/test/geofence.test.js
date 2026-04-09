@@ -26,3 +26,9 @@ test('matches a user at the geofence center', () => {
   assert.equal(result.reason, 'inside');
 });
 
+test('rejects a user well outside the geofence', () => {
+  const result = evaluateGeofenceMatch({ userLat: 9.0208, userLng: 38.7613, ...center, radiusMeters: 25 });
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'outside');
+});
+
