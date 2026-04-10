@@ -32,3 +32,9 @@ test('rejects a user well outside the geofence', () => {
   assert.equal(result.reason, 'outside');
 });
 
+test('includes reported GPS accuracy in the allowed distance', () => {
+  const withoutAccuracy = evaluateGeofenceMatch({ userLat: center.centerLat, userLng: center.centerLng, ...center, radiusMeters: 25 });
+  const withAccuracy = evaluateGeofenceMatch({ userLat: center.centerLat, userLng: center.centerLng, ...center, radiusMeters: 25, accuracyMeters: 30 });
+  assert.equal(withAccuracy.allowed - withoutAccuracy.allowed, 30);
+});
+
