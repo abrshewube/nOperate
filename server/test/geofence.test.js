@@ -38,3 +38,10 @@ test('includes reported GPS accuracy in the allowed distance', () => {
   assert.equal(withAccuracy.allowed - withoutAccuracy.allowed, 30);
 });
 
+test('caps excessive GPS accuracy buffers', () => {
+  const capped = evaluateGeofenceMatch({ userLat: center.centerLat, userLng: center.centerLng, ...center, radiusMeters: 25, accuracyMeters: 10000 });
+  const baseline = evaluateGeofenceMatch({ userLat: center.centerLat, userLng: center.centerLng, ...center, radiusMeters: 25 });
+  assert.equal(capped.accuracyBufferMeters, capped.allowed - baseline.allowed);
+  assert.ok(capped.accuracyBufferMeters < 10000);
+});
+
