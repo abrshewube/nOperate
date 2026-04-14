@@ -45,3 +45,8 @@ test('caps excessive GPS accuracy buffers', () => {
   assert.ok(capped.accuracyBufferMeters < 10000);
 });
 
+test('ignores negative GPS accuracy', () => {
+  const result = evaluateGeofenceMatch({ userLat: center.centerLat, userLng: center.centerLng, ...center, radiusMeters: 25, accuracyMeters: -20 });
+  assert.equal(result.accuracyBufferMeters, 0);
+});
+
