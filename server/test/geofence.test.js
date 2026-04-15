@@ -50,3 +50,9 @@ test('ignores negative GPS accuracy', () => {
   assert.equal(result.accuracyBufferMeters, 0);
 });
 
+test('reports invalid coordinate values', () => {
+  const result = evaluateGeofenceMatch({ userLat: 'unknown', userLng: center.centerLng, ...center, radiusMeters: 25 });
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'invalid_coordinates');
+});
+
