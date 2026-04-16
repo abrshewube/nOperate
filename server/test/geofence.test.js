@@ -56,3 +56,10 @@ test('reports invalid coordinate values', () => {
   assert.equal(result.reason, 'invalid_coordinates');
 });
 
+test('reports latitude and longitude outside valid ranges', () => {
+  const latitude = evaluateGeofenceMatch({ userLat: 91, userLng: center.centerLng, ...center, radiusMeters: 25 });
+  const longitude = evaluateGeofenceMatch({ userLat: center.centerLat, userLng: 181, ...center, radiusMeters: 25 });
+  assert.equal(latitude.reason, 'lat_lng_out_of_range');
+  assert.equal(longitude.reason, 'lat_lng_out_of_range');
+});
+
