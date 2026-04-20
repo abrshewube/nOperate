@@ -15,3 +15,7 @@ test('returns Ethiopian month names by calendar index', () => {
   assert.equal(getEthiopianMonthName(13), 'Pagume');
 });
 
+test('returns an empty name for an invalid month', () => {
+  assert.equal(getEthiopianMonthName(14), '');
+});
+
