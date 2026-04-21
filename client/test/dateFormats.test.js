@@ -19,3 +19,8 @@ test('returns an empty name for an invalid month', () => {
   assert.equal(getEthiopianMonthName(14), '');
 });
 
+test('uses thirty days for regular Ethiopian months', () => {
+  assert.equal(getEthiopianMonthDays(2016, 1), 30);
+  assert.equal(getEthiopianMonthDays(2016, 12), 30);
+});
+
