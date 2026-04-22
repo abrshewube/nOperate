@@ -24,3 +24,8 @@ test('uses thirty days for regular Ethiopian months', () => {
   assert.equal(getEthiopianMonthDays(2016, 12), 30);
 });
 
+test('handles Pagume leap-day rules', () => {
+  assert.equal(getEthiopianMonthDays(2015, 13), 6);
+  assert.equal(getEthiopianMonthDays(2016, 13), 5);
+});
+
