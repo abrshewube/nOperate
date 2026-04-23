@@ -29,3 +29,7 @@ test('handles Pagume leap-day rules', () => {
   assert.equal(getEthiopianMonthDays(2016, 13), 5);
 });
 
+test('converts Western clock time to Ethiopian time', () => {
+  assert.equal(westernToEthiopianTime('09:30'), '03:30');
+});
+
