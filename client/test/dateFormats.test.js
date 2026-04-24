@@ -33,3 +33,8 @@ test('converts Western clock time to Ethiopian time', () => {
   assert.equal(westernToEthiopianTime('09:30'), '03:30');
 });
 
+test('wraps clock conversions across midnight', () => {
+  assert.equal(westernToEthiopianTime('03:15'), '21:15');
+  assert.equal(ethiopianToWesternTime('21:15'), '03:15');
+});
+
