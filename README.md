@@ -66,4 +66,14 @@ Then log in on the client at `http://localhost:5173/login` using:
 - Username: `owner.bole`
 - Password: `Secret123!`
 
+### 5. Run unit tests
 
+The client and server use Node.js' built-in test runner, so no additional test framework is required.
+
+```bash
+cd client
+npm test
+
+cd ../server
+npm test
+```
