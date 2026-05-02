@@ -62,4 +62,3 @@ test('reports latitude and longitude outside valid ranges', () => {
   assert.equal(latitude.reason, 'lat_lng_out_of_range');
   assert.equal(longitude.reason, 'lat_lng_out_of_range');
 });
-

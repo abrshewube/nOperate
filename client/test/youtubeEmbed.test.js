@@ -31,4 +31,3 @@ test('rejects missing and unsupported URLs', () => {
   assert.equal(youtubeEmbedUrl(''), null);
   assert.equal(youtubeEmbedUrl(null), null);
 });
-

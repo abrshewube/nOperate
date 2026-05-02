@@ -51,4 +51,3 @@ test('handles invalid date input without throwing', () => {
   assert.equal(formatGregorian('not-a-date'), '');
   assert.equal(toEthiopian('not-a-date'), null);
 });
-

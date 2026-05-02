@@ -43,4 +43,3 @@ test('rejects non-string shift overrides', () => {
   assert.equal(isValidShiftTimeOrEmpty(945), false);
   assert.equal(isValidShiftTimeOrEmpty({}), false);
 });
-

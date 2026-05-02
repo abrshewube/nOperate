@@ -77,3 +77,7 @@ npm test
 cd ../server
 npm test
 ```
+
+### Continuous integration
+
+GitHub Actions runs the client and server unit suites for every push and pull request. The jobs use Node.js 20 and locked dependency installs for reproducible results.
